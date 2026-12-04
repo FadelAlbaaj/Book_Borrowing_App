@@ -1,72 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 
 class AppTheme {
-  //we will change them i think
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
-
       primary: AppColors.primary,
       onPrimary: AppColors.background,
-
       secondary: AppColors.secondary,
       onSecondary: AppColors.textDark,
-
-      error: AppColors.primary,
+      error: AppColors.dangerLight,
       onError: AppColors.background,
+      surface: AppColors.successLight,
+      onSurface: AppColors.sharpInk,
 
-      surface: AppColors.background,
-      onSurface: AppColors.textDark,
-
+      onSurfaceVariant: AppColors.textMutedLight,
       outline: AppColors.muted,
-      outlineVariant: AppColors.muted,
-
-      primaryContainer: AppColors.secondary,
-      onPrimaryContainer: AppColors.textDark,
-
+      outlineVariant: Color(0x7AB39484), // 48% Dusty Taupe border
+      primaryContainer: AppColors.textDark,
+      onPrimaryContainer: AppColors.secondary,
       secondaryContainer: AppColors.secondary,
       onSecondaryContainer: AppColors.textDark,
-
-      surfaceContainerHighest: AppColors.secondary,
-      onSurfaceVariant: AppColors.textDark,
+      surfaceContainerHighest: AppColors.surfaceAltLight,
     );
+
     return _buildTheme(
       colorScheme: colorScheme,
       scaffoldBg: AppColors.background,
-      cardBg: AppColors.secondary,
-      textColor: AppColors.textDark,
+      cardBg: AppColors.surfaceLight,
+      textColor: AppColors.sharpInk,
+      mutedText: AppColors.textMutedLight,
     );
   }
 
   static ThemeData get darkTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.dark,
-
       primary: AppColors.primaryDark,
       onPrimary: AppColors.background,
-
       secondary: AppColors.secondary,
       onSecondary: AppColors.textDark,
-
-      error: AppColors.secondary,
-      onError: AppColors.textDark,
-
-      surface: AppColors.darkBackground,
+      error: AppColors.dangerDark,
+      onError: AppColors.background,
+      surface: AppColors.darkCard,
       onSurface: AppColors.background,
 
-      primaryContainer: AppColors.primary,
-      onPrimaryContainer: AppColors.background,
-
-      outline: AppColors.muted,
-      outlineVariant: AppColors.muted,
-
-      secondaryContainer: AppColors.secondary,
-      onSecondaryContainer: AppColors.textDark,
-
-      surfaceContainerHighest: AppColors.primary,
-      onSurfaceVariant: AppColors.secondary,
+      onSurfaceVariant: AppColors.muted,
+      outline: AppColors.textDark,
+      outlineVariant: AppColors.textDark,
+      primaryContainer: AppColors.darkDock,
+      onPrimaryContainer: AppColors.secondary,
+      secondaryContainer: Color(0x29FFE3B3),
+      onSecondaryContainer: AppColors.secondary,
+      surfaceContainerHighest: AppColors.darkSurfaceAlt,
     );
 
     return _buildTheme(
@@ -74,6 +62,7 @@ class AppTheme {
       scaffoldBg: AppColors.darkBackground,
       cardBg: AppColors.darkCard,
       textColor: AppColors.background,
+      mutedText: AppColors.muted,
     );
   }
 
@@ -82,40 +71,105 @@ class AppTheme {
     required Color scaffoldBg,
     required Color cardBg,
     required Color textColor,
+    required Color mutedText,
   }) {
-    final isDark = colorScheme.brightness == Brightness.dark;
-    //here we can add theme for every element for the entire app
-    //(soon for the date picker, cards, text, navigation bar, buttons, inputs, chip theme etc..)
-    // i am going to put the AppBar theme initially (we will change it later)
+    final baseText = GoogleFonts.dmSansTextTheme().apply(
+      bodyColor: textColor,
+      displayColor: textColor,
+    );
+
+    final textTheme = baseText.copyWith(
+      headlineMedium: GoogleFonts.fraunces(
+        color: textColor,
+        fontWeight: FontWeight.w700,
+        fontSize: 24,
+      ),
+
+      titleLarge: GoogleFonts.fraunces(
+        color: textColor,
+        fontWeight: FontWeight.w700,
+        fontSize: 20,
+      ),
+
+      titleMedium: GoogleFonts.fraunces(
+        color: textColor,
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+      ),
+
+      titleSmall: GoogleFonts.fraunces(
+        color: textColor,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+      ),
+
+      bodySmall: GoogleFonts.dmSans(color: mutedText, fontSize: 12),
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBg,
-      dividerColor: AppColors.muted,
-
+      dividerColor: colorScheme.outlineVariant,
+      textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
+        backgroundColor: Colors.transparent,
+        foregroundColor: textColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
-
-      textTheme: TextTheme(
-        headlineMedium: TextStyle(
-          color: textColor,
-          fontWeight: FontWeight.bold,
+      cardTheme: CardThemeData(
+        color: cardBg,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadiusGeometry.circular(18),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
-        titleLarge: TextStyle(color: textColor, fontWeight: FontWeight.w700),
-        titleMedium: TextStyle(color: textColor, fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(color: textColor),
-        bodyMedium: TextStyle(color: textColor),
-        labelLarge: const TextStyle(
-          color: AppColors.background,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          minimumSize: const Size.fromHeight(48),
+          shape: const StadiumBorder(),
+          textStyle: GoogleFonts.dmSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: cardBg,
+        hintStyle: TextStyle(color: mutedText, fontSize: 15),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 13,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colorScheme.outlineVariant, width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colorScheme.outlineVariant, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: cardBg,
+        selectedColor: colorScheme.primary,
+        side: BorderSide(color: colorScheme.outlineVariant),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+        labelStyle: GoogleFonts.dmSans(
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
       ),
     );
   }
 }
-
-//#AA1415 (170,20,21) for dark theme (alternative to burgundy) and a softer dark color for the background
