@@ -1,9 +1,11 @@
 //theme + language +...
+import 'package:book_borrowing_app/features/favorites/screens/favorites_screen.dart';
+import 'package:book_borrowing_app/features/orders/screens/orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'; //language later
 import 'package:flutter_riverpod/flutter_riverpod.dart'; //provider
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:book_borrowing_app/features/bag/screens/borrow_bag_screen.dart';
 import 'core/theme/app_theme.dart';
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -50,7 +52,7 @@ class BookBorrowingApp extends ConsumerWidget {
       //here we should add the routed
       //(Navigator.pushNamed(context,'/register) or
       // Navigator.pushReplacementNamed(context,'/home'))
-      initialRoute: '/splash',
+      initialRoute: '/order',
       routes: {
         //test
         '/splash': (context) => Consumer(
@@ -79,6 +81,12 @@ class BookBorrowingApp extends ConsumerWidget {
             const Scaffold(body: Center(child: Text('Register'))),
         '/home': (context) => const Scaffold(body: Center(child: Text('home'))),
         //add more routes and replace with the actual screens
+        '/favorites': (context) => const FavoritesScreen(),
+        /*-------------------------------------------------*/
+        '/bag': (context) => const BorrowBagScreen(),
+        /*-------------------------------------------------*/
+        '/order': (context) => const OrdersScreen(),
+        
       },
     );
   }
