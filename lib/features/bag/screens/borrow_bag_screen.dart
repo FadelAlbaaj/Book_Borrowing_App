@@ -1,31 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:book_borrowing_app/features/books/models/book.dart';
-import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
+import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
+import 'package:book_borrowing_app/features/bag/providers/borrow_bag_provider.dart';
+import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
+import 'package:book_borrowing_app/features/orders/providers/orders_provider.dart';
 
-class BorrowBagScreen extends StatefulWidget {
+class BorrowBagScreen extends ConsumerStatefulWidget {
   const BorrowBagScreen({super.key});
 
   @override
-  State<BorrowBagScreen> createState() => _BorrowBagScreenState();
+  ConsumerState<BorrowBagScreen> createState() => _BorrowBagScreenState();
 }
 
-class _BorrowBagScreenState extends State<BorrowBagScreen> {
-  final List<BagItem> _bagItems = [
-    BagItem(
-      book: Book(
-        id: 1,
-        title: 'Lanterns of the Old Quarter',
-        author: 'Nadia Al-Mansour',
-        category: 'Literature',
-        price: 3.50,
-        stockLeft: 4,
-        colorCover: Colors.brown,
-      ),
-      returnDate: DateTime(2026, 12, 17),
-    ),
-  ];
+class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
+  
 
+  
   final TextEditingController _locationController = TextEditingController(
     text: 'Jaramana, Rif Dimashq — Building 12',
   );
@@ -44,8 +35,7 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
     return '$day/$month/$year';
   }
 
-  Future<void> _pickReturnDate(int index) async {
-    final currentItem = _bagItems[index];
+  Future<void> _pickReturnDate(int index, BagItem currentItem) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -57,10 +47,47 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
     );
 
     if (picked != null) {
-      setState(() {
-        _bagItems[index].returnDate = picked;
-      });
+      ref.read(borrowBagProvider.notifier).updateReturnDate(index, picked);
     }
+  }
+
+void _confirmBorrow(List<BagItem> bagItems, double totalFee) {
+   
+    final orderNumber = DateTime.now().millisecondsSinceEpoch % 9000 + 1000;
+    final locationText = _locationController.text.trim().isEmpty
+        ? 'Jaramana, Rif Dimashq — Building 12'
+        : _locationController.text.trim();
+
+    final newOrder = BorrowOrder(
+      id: '#$orderNumber',
+      totalFee: totalFee,
+      isPaid: _selectedPayment == 'Syriatel Cash',
+      location: locationText,
+      paymentMethod: _selectedPayment,
+      stage: OrderStage.preparing,
+      isArchived: false,
+      books: bagItems
+          .map(
+            (item) => OrderBookEntry(
+              title: item.book.title ?? 'Untitled Book',
+              returnDate: item.returnDate,
+            ),
+          )
+          .toList(),
+    );
+
+    ref.read(ordersProvider.notifier).addOrder(newOrder);
+   // debugPrint('ORDERS AFTER ADD: ${ref.read(ordersProvider).length}');
+    ref.read(borrowBagProvider.notifier).clear();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Borrow confirmed (${bagItems.length} ${bagItems.length == 1 ? 'item' : 'items'}) • $_selectedPayment',
+        ),
+      ),
+    );
+    //Navigator.pushNamed(context, '/order');
   }
 
   @override
@@ -72,8 +99,9 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final bool isEmpty = _bagItems.isEmpty;
-    final double totalFee = _bagItems.fold<double>(
+    final bagItems = ref.watch(borrowBagProvider);
+    final bool isEmpty = bagItems.isEmpty;
+    final double totalFee = bagItems.fold<double>(
       0.0,
       (sum, item) => sum + (item.book.price ?? 0.0),
     );
@@ -100,7 +128,7 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                '${_bagItems.length} ${_bagItems.length == 1 ? 'book' : 'books'}',
+                '${bagItems.length} ${bagItems.length == 1 ? 'book' : 'books'}',
                 style: textTheme.labelMedium,
               ),
             ),
@@ -160,9 +188,9 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
             )
           : ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: _bagItems.length + 1,
+              itemCount: bagItems.length + 1,
               itemBuilder: (context, index) {
-                if (index == _bagItems.length) {
+                if (index == bagItems.length) {
                   return Card(
                     margin: const EdgeInsets.only(top: 12),
                     child: Padding(
@@ -244,7 +272,7 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
                   );
                 }
 
-                final item = _bagItems[index];
+                final item = bagItems[index];
                 final book = item.book;
 
                 return Card(
@@ -276,9 +304,9 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
                             ),
                             IconButton(
                               onPressed: () {
-                                setState(() {
-                                  _bagItems.removeAt(index);
-                                });
+                                ref
+                                    .read(borrowBagProvider.notifier)
+                                    .removeAt(index);
                               },
                               icon: const Icon(Icons.close),
                             ),
@@ -286,7 +314,7 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
                         ),
                         const SizedBox(height: 12),
                         InkWell(
-                          onTap: () => _pickReturnDate(index),
+                          onTap: () => _pickReturnDate(index, item),
                           borderRadius: BorderRadius.circular(10),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -374,15 +402,7 @@ class _BorrowBagScreenState extends State<BorrowBagScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Borrow confirmed (${_bagItems.length} item) • $_selectedPayment',
-                              ),
-                            ),
-                          );
-                        },
+                        onPressed: () => _confirmBorrow(bagItems, totalFee),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(

@@ -1,56 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
+import 'package:book_borrowing_app/features/orders/providers/orders_provider.dart';
 import 'package:book_borrowing_app/features/orders/widgets/order_card.dart';
-class OrdersScreen extends StatefulWidget {
+
+class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
 
   @override
-  State<OrdersScreen> createState() => _OrdersScreenState();
-}
-
-class _OrdersScreenState extends State<OrdersScreen> {
-  final List<BorrowOrder> _orders = [
-    BorrowOrder(
-      id: '#2041',
-      totalFee: 7.00,
-      isPaid: true,
-      location: 'Jaramana, Main St',
-      paymentMethod: 'Syriatel Cash',
-      stage: OrderStage.shipped,
-      isArchived: false,
-      books: [
-        OrderBookEntry(
-          title: 'Notes on Quietude',
-          returnDate: DateTime(2026, 12, 5),
-        ),
-        OrderBookEntry(
-          title: 'Crafted Systems',
-          returnDate: DateTime(2026, 12, 12),
-        ),
-      ],
-    ),
-    BorrowOrder(
-      id: '#2019',
-      totalFee: 3.50,
-      isPaid: true,
-      location: 'Jaramana, Rif Dimashq — Building 12',
-      paymentMethod: 'Cash on Delivery',
-      stage: OrderStage.received,
-      isArchived: true,
-      books: [
-        OrderBookEntry(
-          title: 'Lanterns of the Old Quarter',
-          returnDate: DateTime(2026, 11, 20),
-        ),
-      ],
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final activeOrders = _orders.where((o) => !o.isArchived).toList();
-    final archivedOrders = _orders.where((o) => o.isArchived).toList();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orders = ref.watch(ordersProvider);
+    final activeOrders = orders.where((o) => !o.isArchived).toList();
+    final archivedOrders = orders.where((o) => o.isArchived).toList();
 
     return DefaultTabController(
       length: 2,
@@ -112,7 +74,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       itemCount: orders.length,
       itemBuilder: (context, index) {
         final order = orders[index];
-       return OrderCard(order: order);
+        return OrderCard(order: order);
       },
     );
   }

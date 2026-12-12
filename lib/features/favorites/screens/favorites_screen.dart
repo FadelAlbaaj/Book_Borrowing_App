@@ -2,68 +2,59 @@ import 'package:flutter/material.dart';
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'book_card.dart';
 import 'package:book_borrowing_app/features/books/models/book.dart';
-
-class FavoritesScreen extends StatefulWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
+class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
 
   @override
-  State<FavoritesScreen> createState() => _FavoritesScreenState();
+ ConsumerState<FavoritesScreen> createState() => _FavoritesScreenState();
 }
 
-class _FavoritesScreenState extends State<FavoritesScreen> {
-  final List<Book> _favorites = [
-    Book(
-      id: 1,
-      title: 'Lanterns of the Old Quarter',
-      author: 'rida',
-      category: 'Literature',
-      price: 3.7,
-      stockLeft: 8,
-      colorCover: AppColors.primary,
-    ),
-    Book(
-      id: 2,
-      title: 'Notes on Quietude',
-      author: 'ali',
-      category: 'Tech',
-      price: 3.7,
-      stockLeft: 8,
-      colorCover: AppColors.primary,
-    ),
-    Book(
-      id: 3,
-      title: 'Crafted Systems',
-      author: 'ahmad',
-      category: 'Philosophy',
-      price: 3.7,
-      stockLeft: 8,
-      colorCover: AppColors.primary,
-    ),
-    Book(
-      id: 4,
-      title: 'Orbit of Glass',
-      author: 'abood',
-      category: 'Sci-Fi',
-      price: 3.7,
-      stockLeft: 8,
-      colorCover: AppColors.primary,
-    ),
-    Book(
-      id: 4,
-      title: '1984',
-      author: 'george ',
-      category: 'Sci-Fi',
-      price: 9.6,
-      stockLeft: 6,
-      colorCover: AppColors.primary,
-    ),
-  ];
-
-  void _removeBookAt(int index) {
+class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
+  final List<Book> _allBooks = [
+  Book(
+    id: 1,
+    title: 'Lanterns of the Old Quarter',
+    author: 'rida',
+    category: 'Literature',
+    price: 3.7,
+    stockLeft: 8,
+    colorCover: AppColors.primary,
+  ),
+  Book(
+    id: 2,
+    title: 'Notes on Quietude',
+    author: 'ali',
+    category: 'Tech',
+    price: 3.7,
+    stockLeft: 8,
+    colorCover: AppColors.primary,
+  ),
+  Book(
+    id: 3,
+    title: 'Crafted Systems',
+    author: 'ahmad',
+    category: 'Philosophy',
+    price: 3.7,
+    stockLeft: 8,
+    colorCover: AppColors.primary,
+  ),
+  Book(
+    id: 4,
+    title: 'Orbit of Glass',
+    author: 'abood',
+    category: 'Sci-Fi',
+    price: 3.7,
+    stockLeft: 8,
+    colorCover: AppColors.primary,
+  ),
+];
+ /* void _removeBookAt(int index) {
     setState(() {
       _favorites.removeAt(index);
     });
-  }
+  }*/
 final List<String> _categories = [
   'All',
   'Literature',
@@ -83,10 +74,19 @@ void _openBookDetails(Book book) {
 }
   @override
   Widget build(BuildContext context) {
+    final favoriteIds = ref.watch(localFavoritesProvider);
+final favoriteBooks = _allBooks
+    .where((book) => favoriteIds.contains(book.id.toString()))
+    .toList();
+
+final filteredBooks = _selectedCategory == 'All'
+    ? favoriteBooks
+    : favoriteBooks
+        .where((book) => book.category == _selectedCategory)
+        .toList();
     final textTheme = Theme.of(context).textTheme;
-    final filteredBooks = _selectedCategory == 'All'
-    ? _favorites
-    : _favorites.where((book) => book.category == _selectedCategory).toList();
+    
+  
     return Scaffold(
       appBar:  AppBar(
   title: Row(
@@ -106,7 +106,7 @@ void _openBookDetails(Book book) {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          '${_favorites.length}',
+          '${favoriteBooks.length}',
           style: textTheme.labelMedium,
         ),
       ),
@@ -186,11 +186,9 @@ void _openBookDetails(Book book) {
   return BookCard(
     book: book,
     onTap: () => _openBookDetails(book),
-    onRemove: () {
-      setState(() {
-        _favorites.remove(book);
-      });
-    },
+   onRemove: () {
+  ref.read(localFavoritesProvider.notifier).toggle(book.id.toString());
+},
   );
           },
         ),

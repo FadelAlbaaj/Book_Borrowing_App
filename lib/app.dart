@@ -20,7 +20,10 @@ class BookBorrowingApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: currentThemeMode,
       debugShowCheckedModeBanner: false,
-      initialRoute: '/home',
+    //  initialRoute: '/order',
+      initialRoute: '/bag',
+    //  initialRoute: '/favorites',
+
       routes: {
         '/login': (context) =>
             const Scaffold(body: Center(child: Text('Login'))),
