@@ -1,36 +1,11 @@
-//theme + language +...
+import 'package:book_borrowing_app/core/theme/app_theme.dart';
+import 'package:book_borrowing_app/core/theme/theme_mode_provider.dart';
+import 'package:book_borrowing_app/main_shell_screen.dart';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'; //language later
-import 'package:flutter_riverpod/flutter_riverpod.dart'; //provider
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'core/theme/app_theme.dart';
 
-class ThemeModeNotifier extends Notifier<ThemeMode> {
-  @override
-  ThemeMode build() {
-    _loadTheme();
-    return ThemeMode.light;
-  }
-
-  static const String _key = "theme_mode";
-
-  Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final isDark = prefs.getBool(_key) ?? false;
-    state = isDark ? ThemeMode.dark : ThemeMode.light;
-  }
-
-  Future<void> toggleTheme(bool isDark) async {
-    state = isDark ? ThemeMode.dark : ThemeMode.light;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_key, isDark);
-  }
-}
-
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
-  ThemeModeNotifier.new,
-);
 
 class BookBorrowingApp extends ConsumerWidget {
   const BookBorrowingApp({super.key});
@@ -47,37 +22,14 @@ class BookBorrowingApp extends ConsumerWidget {
 
       debugShowCheckedModeBanner: false,
 
-      //here we should add the routed
-      //(Navigator.pushNamed(context,'/register) or
-      // Navigator.pushReplacementNamed(context,'/home'))
-      initialRoute: '/splash',
+
+      initialRoute: '/home',
       routes: {
-        //test
-        '/splash': (context) => Consumer(
-          builder: (BuildContext context, WidgetRef ref, Widget? child) {
-            final mode = ref.watch(themeModeProvider);
-            final isDark = mode == ThemeMode.dark;
-            return Scaffold(
-              appBar: AppBar(
-                title: const Text('Lumen'),
-                actions: [
-                  IconButton(
-                    onPressed: () {
-                      ref.read(themeModeProvider.notifier).toggleTheme(!isDark);
-                    },
-                    icon: Icon(!isDark ? Icons.light_mode : Icons.dark_mode),
-                  ),
-                ],
-              ),
-              body: Center(child: Text('Splash')),
-            );
-          },
-        ),
         '/login': (context) =>
             const Scaffold(body: Center(child: Text('Login'))),
         '/register': (context) =>
             const Scaffold(body: Center(child: Text('Register'))),
-        '/home': (context) => const Scaffold(body: Center(child: Text('home'))),
+        '/home': (context) => const MainShellScreen(),
         //add more routes and replace with the actual screens
       },
     );
