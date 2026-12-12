@@ -1,7 +1,8 @@
+import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../constants/app_colors.dart';
+
 
 class AppTheme {
   static ThemeData get lightTheme {
@@ -13,7 +14,7 @@ class AppTheme {
       onSecondary: AppColors.textDark,
       error: AppColors.dangerLight,
       onError: AppColors.background,
-      surface: AppColors.successLight,
+      surface: AppColors.surfaceLight,
       onSurface: AppColors.sharpInk,
 
       onSurfaceVariant: AppColors.textMutedLight,
