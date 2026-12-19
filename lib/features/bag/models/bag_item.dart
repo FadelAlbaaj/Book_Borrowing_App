@@ -1,7 +1,7 @@
-import 'package:book_borrowing_app/features/books/models/book.dart';
+import 'package:book_borrowing_app/features/books/models/book_model.dart';
 
 class BagItem {
-  final Book book;
+  final BookModel book;
   DateTime returnDate;
 
   BagItem({

@@ -1,44 +1,30 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
-import 'package:book_borrowing_app/features/books/models/book.dart';
-import 'package:book_borrowing_app/features/orders/providers/borrow_bag_provider.dart';
+import 'package:book_borrowing_app/features/books/models/book_model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BorrowBagNotifier extends Notifier<List<BagItem>> {
   @override
   List<BagItem> build() {
-    final initialItems = [
+    // بيانات تجريبية مؤقتة للاختبار
+    return [
       BagItem(
-        book: Book(
-          id: 1,
+        book: const BookModel(
+          id: '1',
           title: 'Lanterns of the Old Quarter',
           author: 'Nadia Al-Mansour',
           category: 'Literature',
+          availableQuantity: 4,
           price: 3.50,
-          stockLeft: 4,
-          colorCover: AppColors.primary,
+          description: 'Sample book',
         ),
-        returnDate: DateTime(2026, 12, 17),
+        returnDate: DateTime.now().add(const Duration(days: 14)),
       ),
     ];
-
-    // مزامنة العداد الأولي في Provider زميلك
-    Future.microtask(() {
-      ref.read(borrowBagCountProvider.notifier).setCount(initialItems.length);
-    });
-
-    return initialItems;
-  }
-
-  void _syncCount(int count) {
-    ref.read(borrowBagCountProvider.notifier).setCount(count);
   }
 
   void removeAt(int index) {
     if (index < 0 || index >= state.length) return;
-    final next = [...state]..removeAt(index);
-    state = next;
-    _syncCount(next.length);
+    state = [...state]..removeAt(index);
   }
 
   void updateReturnDate(int index, DateTime date) {
@@ -48,26 +34,25 @@ class BorrowBagNotifier extends Notifier<List<BagItem>> {
     state = next;
   }
 
-  void clear() {
-    state = [];
-    _syncCount(0);
-  }
-  void addItem(Book book) {
-  // منع تكرار نفس الكتاب 
-  if (state.any((item) => item.book.id == book.id)) return;
+  void clear() => state = [];
 
-  final next = [
-    ...state,
-    BagItem(
-      book: book,
-      returnDate: DateTime.now().add(const Duration(days: 14)),
-    ),
-  ];
-  state = next;
-  _syncCount(next.length);
-}
+  void addItem(BookModel book) {
+    // منع تكرار نفس الكتاب
+    if (state.any((item) => item.book.id == book.id)) return;
+
+    state = [
+      ...state,
+      BagItem(
+        book: book,
+        returnDate: DateTime.now().add(const Duration(days: 14)),
+      ),
+    ];
+  }
 }
 
 final borrowBagProvider = NotifierProvider<BorrowBagNotifier, List<BagItem>>(
   BorrowBagNotifier.new,
 );
+
+final borrowBagCountProvider =
+    Provider<int>((ref) => ref.watch(borrowBagProvider).length);
