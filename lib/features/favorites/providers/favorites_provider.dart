@@ -1,19 +1,20 @@
 //temporary RIDA
 
+import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class LocalFavoritesNotifier extends Notifier<Set<String>> {
+class LocalFavoritesNotifier extends Notifier<Map<String, BookModel>> {
   @override
-  Set<String> build() => {'1', '4'};
+  Map<String, BookModel> build() => {};
 
-  void toggle(String bookId) {
+  void toggle(BookModel book) {
     final next = {...state};
-    next.contains(bookId) ? next.remove(bookId) : next.add(bookId);
+    next.containsKey(book.id) ? next.remove(book.id) : next[book.id] = book;
     state = next;
   }
 }
 
 final localFavoritesProvider =
-    NotifierProvider<LocalFavoritesNotifier, Set<String>>(
+    NotifierProvider<LocalFavoritesNotifier, Map<String, BookModel>>(
       LocalFavoritesNotifier.new,
     );

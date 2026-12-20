@@ -226,7 +226,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         //TODO:replace with actual favorites provider
                         final isFav = ref.watch(
                           localFavoritesProvider.select(
-                            (favs) => favs.contains(book.id),
+                            (favs) => favs.containsValue(book),
                           ),
                         );
 
@@ -242,7 +242,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             //TODO:replace with actual favorites provider
                             ref
                                 .read(localFavoritesProvider.notifier)
-                                .toggle(book.id);
+                                .toggle(book);
                           },
                         );
                       },

@@ -1,3 +1,4 @@
+import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
 import 'package:flutter/material.dart';
 
@@ -21,6 +22,12 @@ class OrderCard extends StatelessWidget {
     final activeColor = cs.primary;
     final inactiveColor = cs.secondary.withValues(alpha: 0.4);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final paidBg = isDark
+        ? AppColors.successDark.withValues(alpha: 0.18)
+        : AppColors.successLight.withValues(alpha: 0.14);
+    final paidFg = isDark ? AppColors.successDark : AppColors.successLight;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       child: Padding(
@@ -43,16 +50,14 @@ class OrderCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: order.isPaid ? cs.secondaryContainer : cs.error,
+                    color: order.isPaid ? paidBg : cs.error,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     '${order.isPaid ? 'Paid' : 'Unpaid'} • \$${order.totalFee.toStringAsFixed(2)}',
                     style: textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: order.isPaid
-                          ? cs.onSecondaryContainer
-                          : cs.onError,
+                      color: order.isPaid ? paidFg : cs.onError,
                     ),
                   ),
                 ),

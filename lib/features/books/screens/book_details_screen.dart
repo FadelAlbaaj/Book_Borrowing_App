@@ -1,4 +1,6 @@
 import 'package:book_borrowing_app/core/navigation/navigation_provider.dart';
+import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
+import 'package:book_borrowing_app/features/bag/providers/borrow_bag_provider.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_detail_header.dart';
@@ -20,26 +22,18 @@ class BookDetailsScreen extends ConsumerWidget {
     WidgetRef ref,
     BookModel displayBook,
   ) {
-    // TODO: Replace with borrowBagProvider.notifier.addItem(displayBook) after merge
-    // final currentCount = ref.read(borrowBagCountProvider);
-    // ref.read(borrowBagCountProvider.notifier).setCount(currentCount + 1);
+    ref.read(borrowBagProvider.notifier).addItem(displayBook);
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          showCloseIcon: true,
-          behavior: SnackBarBehavior.floating,
-          content: Text('Added "${displayBook.title}" to your borrow bag'),
-          action: SnackBarAction(
-            label: 'View Bag',
-            onPressed: () {
-              ref.read(bottomNavIndexProvider.notifier).setIndex(0);
-              Navigator.of(context).pop();
-            },
-          ),
-        ),
-      );
+    showLumenSnackBar(
+      context,
+      message: 'Added "${displayBook.title}" to your borrow bag',
+      icon: Icons.shopping_bag_outlined,
+      actionLabel: 'View Bag',
+      onAction: () {
+        ref.read(bottomNavIndexProvider.notifier).setIndex(0);
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      },
+    );
   }
 
   @override
@@ -59,7 +53,7 @@ class BookDetailsScreen extends ConsumerWidget {
         : book;
     //TODO: replace with actual favorites provider
     final isFavorite = ref.watch(
-      localFavoritesProvider.select((favs) => favs.contains(book.id)),
+      localFavoritesProvider.select((favs) => favs.containsKey(book.id)),
     );
 
     final inStock = displayBook.availableQuantity > 0;
@@ -204,7 +198,7 @@ class BookDetailsScreen extends ConsumerWidget {
                         //TODO:replace with actual facorites provider
                         onTap: () => ref
                             .read(localFavoritesProvider.notifier)
-                            .toggle(book.id),
+                            .toggle(book),
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 21,

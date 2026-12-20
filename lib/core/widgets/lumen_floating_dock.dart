@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 class LumenFloatingDock extends StatelessWidget {
   /// 0: Bag, 1: Orders, 2: Home, 3: Saved, 4: Profile
+  static const double dockHeight = 96;
   final int currentIndex;
   final int borrowBagCount;
   final ValueChanged<int> onTabSelected;

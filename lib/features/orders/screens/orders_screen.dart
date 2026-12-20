@@ -1,3 +1,5 @@
+import 'package:book_borrowing_app/core/widgets/lumen_floating_dock.dart';
+import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
 import 'package:book_borrowing_app/features/orders/providers/orders_provider.dart';
 import 'package:book_borrowing_app/features/orders/widgets/order_card.dart';
@@ -7,16 +9,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
 
-  // المساحة التي يشغلها الـ floating dock (نفس الرقم المستخدم في Borrow Bag)
-  static const double _dockSpace = 96;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final orders = ref.watch(ordersProvider);
     final activeOrders = orders.where((o) => !o.isArchived).toList();
     final archivedOrders = orders.where((o) => o.isArchived).toList();
-    final bottomSpace = MediaQuery.paddingOf(context).bottom + _dockSpace;
+    final bottomSpace =
+        MediaQuery.paddingOf(context).bottom + LumenFloatingDock.dockHeight;
 
     return DefaultTabController(
       length: 2,
@@ -25,7 +25,11 @@ class OrdersScreen extends ConsumerWidget {
           title: const Text('My Orders'),
           actions: [
             IconButton(
-              onPressed: () {},
+              onPressed: () => showLumenSnackBar(
+                context,
+                message: 'Reading reports are coming soon.',
+                icon: Icons.bar_chart_rounded,
+              ),
               icon: const Icon(Icons.bar_chart_rounded),
             ),
           ],
@@ -36,18 +40,18 @@ class OrdersScreen extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: cs.secondaryContainer,
+                  color: cs.secondary,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: TabBar(
                   dividerColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
                   indicator: BoxDecoration(
-                    color: cs.surface,
+                    color: cs.primary,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  labelColor: cs.onSurface,
-                  unselectedLabelColor: cs.onSecondaryContainer,
+                  labelColor: cs.onPrimary,
+                  unselectedLabelColor: cs.onSurfaceVariant,
                   tabs: const [
                     Tab(text: 'Active Orders'),
                     Tab(text: 'Borrow Archive'),
@@ -81,7 +85,7 @@ class OrdersScreen extends ConsumerWidget {
     required double bottomSpace,
   }) {
     if (orders.isEmpty) {
-      return Center(child: Text(emptyText));
+      return LumenStatusView(message: emptyText);
     }
 
     return ListView.builder(

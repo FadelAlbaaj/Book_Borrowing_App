@@ -1,7 +1,3 @@
-
-
-
-
 enum OrderStage {
   preparing('Preparing'),
   shipped('Shipped'),
@@ -15,10 +11,7 @@ class OrderBookEntry {
   final String title;
   final DateTime returnDate;
 
-  const OrderBookEntry({
-    required this.title,
-    required this.returnDate,
-  });
+  const OrderBookEntry({required this.title, required this.returnDate});
 }
 
 class BorrowOrder {
@@ -29,7 +22,7 @@ class BorrowOrder {
   final String location;
   final String paymentMethod;
   final OrderStage stage;
-  final bool isArchived;
+  final DateTime createdAt;
 
   const BorrowOrder({
     required this.id,
@@ -39,6 +32,21 @@ class BorrowOrder {
     required this.location,
     required this.paymentMethod,
     required this.stage,
-    this.isArchived = false,
+    required this.createdAt,
   });
+
+  bool get isArchived => stage == OrderStage.received;
+
+  BorrowOrder copyWith({bool? isPaid, OrderStage? stage}) {
+    return BorrowOrder(
+      id: id,
+      totalFee: totalFee,
+      isPaid: isPaid ?? this.isPaid,
+      books: books,
+      location: location,
+      paymentMethod: paymentMethod,
+      stage: stage ?? this.stage,
+      createdAt: createdAt,
+    );
+  }
 }

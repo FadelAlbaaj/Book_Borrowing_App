@@ -135,7 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             builder: (context, ref, _) {
                               final isFav = ref.watch(
                                 localFavoritesProvider.select(
-                                  (favs) => favs.contains(book.id),
+                                  (favs) => favs.containsKey(book.id),
                                 ),
                               );
                               return BookCard(
@@ -151,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 onFavoriteTap: () {
                                   ref
                                       .read(localFavoritesProvider.notifier)
-                                      .toggle(book.id);
+                                      .toggle(book);
                                 },
                               );
                             },
