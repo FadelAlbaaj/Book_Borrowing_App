@@ -26,12 +26,13 @@ class BorrowBagNotifier extends Notifier<List<BagItem>> {
     if (index < 0 || index >= state.length) return;
     state = [...state]..removeAt(index);
   }
-
+  
   void updateReturnDate(int index, DateTime date) {
     if (index < 0 || index >= state.length) return;
-    final next = [...state];
-    next[index].returnDate = date;
-    state = next;
+    state = [
+      for (int i = 0; i < state.length; i++)
+        if (i == index) state[i].copyWith(returnDate: date) else state[i],
+    ];
   }
 
   void clear() => state = [];
@@ -54,5 +55,6 @@ final borrowBagProvider = NotifierProvider<BorrowBagNotifier, List<BagItem>>(
   BorrowBagNotifier.new,
 );
 
-final borrowBagCountProvider =
-    Provider<int>((ref) => ref.watch(borrowBagProvider).length);
+final borrowBagCountProvider = Provider<int>(
+  (ref) => ref.watch(borrowBagProvider).length,
+);

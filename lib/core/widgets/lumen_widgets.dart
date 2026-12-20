@@ -129,3 +129,50 @@ class LumenStatusView extends StatelessWidget {
     );
   }
 }
+
+void showLumenSnackBar(
+  BuildContext context, {
+  required String message,
+  IconData icon = Icons.check_circle_outline_rounded,
+  bool isError = false,
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  final cs = Theme.of(context).colorScheme;
+  final messenger = ScaffoldMessenger.of(context);
+
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        backgroundColor: isError ? cs.error : cs.inverseSurface,
+        duration: const Duration(seconds: 3),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        content: Row(
+          children: [
+            Icon(
+              isError ? Icons.error_outline_rounded : icon,
+              size: 18,
+              color: isError ? cs.onError : cs.inversePrimary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: isError ? cs.onError : cs.onInverseSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+        action: (actionLabel != null && onAction != null)
+            ? SnackBarAction(
+                label: actionLabel,
+                textColor: isError ? cs.onError : cs.inversePrimary,
+                onPressed: onAction,
+              )
+            : null,
+      ),
+    );
+}

@@ -36,6 +36,12 @@ class BookModel {
   }
 }
 
+String formatGenre(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+  return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+}
+
 class PaginatedBooks {
   final List<BookModel> books;
   final int currentPage;

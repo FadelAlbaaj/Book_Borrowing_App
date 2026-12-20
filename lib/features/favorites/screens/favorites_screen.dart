@@ -1,8 +1,12 @@
+import 'package:book_borrowing_app/core/navigation/lumen_page_route.dart';
+import 'package:book_borrowing_app/core/widgets/lumen_floating_dock.dart';
 import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
+import 'package:book_borrowing_app/features/books/screens/book_details_screen.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_card.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
+import 'package:book_borrowing_app/features/books/widgets/categories_chip_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,29 +21,20 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   String _selectedCategory = 'All';
 
   void _openBookDetails(BookModel book) {
-    // TODO: Navigator.push إلى صفحة تفاصيل الكتاب
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Opening details for: ${book.title}')),
-    );
+    Navigator.of(context).push(lumenPageRoute(BookDetailsScreen(book: book)));
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final bottomSpace =
+        MediaQuery.paddingOf(context).bottom + LumenFloatingDock.dockHeight;
 
     // providers Fadel
     final booksState = ref.watch(booksProvider);
-    final categories = ref
-        .watch(categoriesProvider)
-        .maybeWhen(data: (list) => list, orElse: () => const ['All']);
 
-    // ids 
-    final favoriteIds = ref.watch(localFavoritesProvider);
-
-    final favoriteBooks = booksState.books
-        .where((book) => favoriteIds.contains(book.id))
-        .toList();
+    final favoriteBooks = ref.watch(localFavoritesProvider).values.toList();
 
     final filteredBooks = _selectedCategory == 'All'
         ? favoriteBooks
@@ -56,7 +51,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Favorites', style: textTheme.titleLarge),
-                Text('Your saving reading shelf', style: textTheme.titleSmall),
+                Text('Your saving reading shelf', style: textTheme.bodySmall),
               ],
             ),
             Container(
@@ -79,54 +74,24 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: categories.map((category) {
-                  final isSelected = category == _selectedCategory;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedCategory = category),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected ? cs.primary : cs.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: isSelected ? cs.primary : cs.outlineVariant,
-                          ),
-                        ),
-                        child: Text(
-                          category,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: isSelected ? cs.onPrimary : cs.onSurface,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+            CategoryChipsBar(
+              selectedCategory: _selectedCategory,
+              onCategorySelected: (cat) =>
+                  setState(() => _selectedCategory = cat),
             ),
+
             const SizedBox(height: 12),
             Expanded(
               child: booksState.isLoading
-                  ? const LumenLoadingView()
+                  ? const LumenLoadingView(message: '')
                   : filteredBooks.isEmpty
-                  ? Center(
-                      child: Text(
-                        _selectedCategory == 'All'
-                            ? 'No saved books yet'
-                            : 'No books in this category',
-                      ),
+                  ? LumenStatusView(
+                      message: _selectedCategory == 'All'
+                          ? 'Lumen checked the shelves—no saved books yet'
+                          : 'Lumen checked the shelves—no saved in this category yet.',
                     )
                   : GridView.builder(
-                      padding: const EdgeInsets.only(bottom: 120),
+                      padding: EdgeInsets.only(bottom: bottomSpace),
                       itemCount: filteredBooks.length,
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
@@ -143,7 +108,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                           onTap: () => _openBookDetails(book),
                           onFavoriteTap: () => ref
                               .read(localFavoritesProvider.notifier)
-                              .toggle(book.id),
+                              .toggle(book),
                         );
                       },
                     ),

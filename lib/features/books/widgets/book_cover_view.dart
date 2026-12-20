@@ -1,8 +1,6 @@
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:flutter/material.dart';
 
-
-
 class BookCoverView extends StatelessWidget {
   final BookModel book;
   final double? width;
@@ -12,7 +10,6 @@ class BookCoverView extends StatelessWidget {
   final bool showShadow;
   final bool showSpine;
   final bool reserveFavSpace;
-  final String? heroTag;
 
   const BookCoverView({
     super.key,
@@ -24,7 +21,6 @@ class BookCoverView extends StatelessWidget {
     this.showShadow = true,
     this.showSpine = true,
     this.reserveFavSpace = false,
-    this.heroTag,
   });
 
   @override
@@ -39,7 +35,7 @@ class BookCoverView extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: cs.secondary.withValues(alpha: 0.30)),
+        //border: Border.all(color: cs.secondary.withValues(alpha: 0.30)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -61,15 +57,19 @@ class BookCoverView extends StatelessWidget {
           if (hasCover)
             Image.network(
               book.coverUrl!,
+              gaplessPlayback: true,
               fit: BoxFit.cover,
               cacheWidth: compact ? 160 : 320,
-              errorBuilder: (_, _, _) => _FallbackCoverContent(
-                book: book,
-                theme: theme,
-                cs: cs,
-                compact: compact,
-                reserveFavSpace: reserveFavSpace,
-              ),
+              errorBuilder: (context, error, stackTrace) {
+                debugPrint(error.toString());
+                return _FallbackCoverContent(
+                  book: book,
+                  theme: theme,
+                  cs: cs,
+                  compact: compact,
+                  reserveFavSpace: reserveFavSpace,
+                );
+              },
             )
           else
             _FallbackCoverContent(
@@ -91,12 +91,7 @@ class BookCoverView extends StatelessWidget {
       ),
     );
 
-    if (heroTag == null) return cover;
-
-    return Hero(
-      tag: heroTag!,
-      child: Material(type: MaterialType.transparency, child: cover),
-    );
+    return cover;
   }
 }
 

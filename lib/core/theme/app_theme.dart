@@ -2,8 +2,6 @@ import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
-
 class AppTheme {
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
@@ -169,6 +167,24 @@ class AppTheme {
         labelStyle: GoogleFonts.dmSans(
           fontSize: 12,
           fontWeight: FontWeight.w600,
+        ),
+      ),
+
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: GoogleFonts.dmSans(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: colorScheme.onInverseSurface,
+        ),
+        actionTextColor: colorScheme.inversePrimary,
+        behavior: SnackBarBehavior.floating,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+          ),
         ),
       ),
     );

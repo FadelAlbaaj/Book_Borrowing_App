@@ -1,10 +1,9 @@
 import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
+import 'package:book_borrowing_app/features/books/widgets/categories_chip_bar.dart';
 import 'package:book_borrowing_app/features/books/widgets/lumen_reading_note_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-
 
 String _formatCategory(String cat) {
   if (cat.isEmpty) return cat;
@@ -116,7 +115,12 @@ class HomeHeaderSection extends ConsumerWidget {
         const SizedBox(height: 12),
 
         // 3. Category Filter Chips
-        _HomeCategoriesBar(selectedCategory: selectedCategory),
+        CategoryChipsBar(
+          selectedCategory: selectedCategory,
+          onCategorySelected: (cat) =>
+              ref.read(booksProvider.notifier).loadInitial(category: cat),
+        ),
+
         const SizedBox(height: 12),
 
         // 4. Daily Editorial Reading Note
@@ -139,78 +143,6 @@ class HomeHeaderSection extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _HomeCategoriesBar extends ConsumerWidget {
-  final String selectedCategory;
-
-  const _HomeCategoriesBar({required this.selectedCategory});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
-    final categoriesAsync = ref.watch(categoriesProvider);
-
-    return SizedBox(
-      height: 42,
-      child: categoriesAsync.when(
-        data: (categories) => ListView.separated(
-          scrollDirection: Axis.horizontal,
-          separatorBuilder: (_, _) => const SizedBox(width: 7),
-          itemCount: categories.length,
-          itemBuilder: (context, index) {
-            final cat = categories[index];
-            final isSelected = cat == selectedCategory;
-            return FilterChip(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-              selected: isSelected,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              label: Text(
-                _formatCategory(cat),
-                style: TextStyle(
-                  color: isSelected ? cs.onPrimary : cs.onSurfaceVariant,
-                ),
-              ),
-              onSelected: (_) =>
-                  ref.read(booksProvider.notifier).loadInitial(category: cat),
-            );
-          },
-        ),
-        loading: () => ListView.separated(
-          scrollDirection: Axis.horizontal,
-          physics: const NeverScrollableScrollPhysics(),
-          separatorBuilder: (_, _) => const SizedBox(width: 7),
-          itemCount: 5,
-          itemBuilder: (_, index) => Center(
-            child: Container(
-              width: index == 0 ? 52 : 76,
-              height: 32,
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-        ),
-        error: (error, _) {
-          //debugPrint('categoriesProvider error: $error');
-          return Align(
-            alignment: AlignmentDirectional.center,
-            child: ActionChip(
-              backgroundColor: cs.error,
-              avatar: Icon(Icons.refresh_rounded, size: 16, color: cs.onError),
-              label: Text(
-                'Couldn’t load categories • Retry',
-                style: Theme.of(context).textTheme.bodySmall!
-                    .copyWith(color: cs.onError),
-              ),
-              onPressed: () => ref.invalidate(categoriesProvider),
-            ),
-          );
-        },
-      ),
     );
   }
 }
