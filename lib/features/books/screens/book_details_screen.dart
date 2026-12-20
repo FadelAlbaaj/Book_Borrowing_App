@@ -4,7 +4,6 @@ import 'package:book_borrowing_app/features/books/providers/books_provider.dart'
 import 'package:book_borrowing_app/features/books/widgets/book_detail_header.dart';
 import 'package:book_borrowing_app/features/books/widgets/state_box.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
-import 'package:book_borrowing_app/features/orders/providers/borrow_bag_provider.dart';
 
 import 'package:flutter/material.dart';
 
@@ -22,8 +21,8 @@ class BookDetailsScreen extends ConsumerWidget {
     BookModel displayBook,
   ) {
     // TODO: Replace with borrowBagProvider.notifier.addItem(displayBook) after merge
-    final currentCount = ref.read(borrowBagCountProvider);
-    ref.read(borrowBagCountProvider.notifier).setCount(currentCount + 1);
+    // final currentCount = ref.read(borrowBagCountProvider);
+    // ref.read(borrowBagCountProvider.notifier).setCount(currentCount + 1);
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
