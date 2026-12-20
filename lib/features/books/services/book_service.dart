@@ -1,5 +1,3 @@
-
-
 import 'package:book_borrowing_app/core/network/api_client.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 
@@ -8,7 +6,7 @@ class BookService {
 
   final bool useMock;
 
-  BookService(this._apiClient, {this.useMock = true});
+  BookService(this._apiClient, {this.useMock = false});
 
   Future<PaginatedBooks> fetchBooks({
     int page = 1,
@@ -32,12 +30,6 @@ class BookService {
       },
     );
 
-    if (response.data is List) {
-      final books = (response.data as List<dynamic>)
-          .map((e) => BookModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-      return PaginatedBooks(books: books, currentPage: 1, lastPage: 1);
-    }
     return PaginatedBooks.fromJson(
       response.data as Map<String, dynamic>,
       fallbackPage: page,
@@ -59,14 +51,9 @@ class BookService {
     }
 
     final response = await _apiClient.dio.get('/categories');
-    final raw = response.data is Map<String, dynamic>
-        ? (response.data['data'] as List<dynamic>? ?? [])
-        : (response.data as List<dynamic>);
+    final raw = response.data['data'] as List<dynamic>? ?? [];
 
-    return [
-      'All',
-      ...raw.map((e) => e is Map ? (e['name'] as String? ?? '') : e.toString()),
-    ];
+    return ['All', ...raw.map((e) => e.toString())];
   }
 
   Future<BookModel> fetchBooksById(String bookId) async {
@@ -116,7 +103,9 @@ class BookService {
       title: 'Lanterns of the Old Quarter',
       author: 'Nadia Al-Mansour',
       category: 'Literature',
+      numberOfPages: 150,
       availableQuantity: 4,
+      coverUrl: 'https://www.papertrue.com/blog/wp-content/uploads/2023/11/461984.jpg',
       price: 3.50,
       description: 'A warm literary chronicle set among quiet stone courtyards, following a young archivist who restores forgotten family journals.',
     ),
@@ -125,6 +114,8 @@ class BookService {
       title: 'Orbit of Glass',
       author: 'Tariq Haddad',
       category: 'Sci-Fi',
+      coverUrl: 'https://www.papertrue.com/blog/wp-content/uploads/2023/11/4.-Catch-22.jpg',
+      numberOfPages: 122,
       availableQuantity: 6,
       price: 4.00,
       description: 'Aboard a solar-sail observatory orbiting a desert moon, an engineer decodes atmospheric echoes from a vanished expedition.',
@@ -134,6 +125,8 @@ class BookService {
       title: 'Crafted Systems',
       author: 'Rami Khoury',
       category: 'Tech',
+      coverUrl: 'https://www.papertrue.com/blog/wp-content/uploads/2023/11/11The-Divine-Comedy-Book-Cover-400x600-1.jpg',
+      numberOfPages: 333,
       availableQuantity: 3,
       price: 4.50,
       description: 'A practical engineering manual exploring clean separation of concerns, state orchestration, and resilient API architecture.',
@@ -143,7 +136,9 @@ class BookService {
       title: 'Notes on Quietude',
       author: 'Elena Vance',
       category: 'Philosophy',
+      coverUrl: 'https://www.papertrue.com/blog/wp-content/uploads/2023/11/25masterandmargarita.jpg',
       availableQuantity: 5,
+      numberOfPages: 612,
       price: 2.50,
       description: 'Collected notebooks examining patience, disciplined focus, and maintaining clarity amid fast-changing modern routines.',
     ),
@@ -152,7 +147,9 @@ class BookService {
       title: 'Caravans of Ink',
       author: 'Salim Barakat',
       category: 'History',
+      coverUrl: 'https://www.papertrue.com/blog/wp-content/uploads/2023/11/16nightshift.jpg',
       availableQuantity: 2,
+      numberOfPages: 431,
       price: 3.75,
       description: 'Traces the historic trade routes of papermakers, calligraphers, and traveling scholars across ancient Mediterranean cities.',
     ),
@@ -161,8 +158,10 @@ class BookService {
       title: 'The Stoic Compass',
       author: 'Marcus Valerius',
       category: 'Philosophy',
-      availableQuantity: 7,
+      availableQuantity: 0,
+      numberOfPages: 555,
       price: 2.00,
+      coverUrl: 'https://www.papertrue.com/blog/wp-content/uploads/2023/11/19teaspoonofearthandsea.jpg',
       description: 'A concise field guide to everyday resilience, separating deliberate action from external noise through short daily exercises.',
     ),
   ];

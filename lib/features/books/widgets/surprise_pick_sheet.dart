@@ -5,8 +5,6 @@ import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_cover_view.dart';
 import 'package:flutter/material.dart';
 
-
-
 void showLumenSurpriseSheet({
   required BuildContext context,
   required List<BookModel> books,
@@ -76,9 +74,9 @@ void showLumenSurpriseSheet({
                         book: currentPick,
                         width: 54,
                         height: 76,
-                        borderRadius: 10,
+                        borderRadius: 5,
                         compact: true,
-                        showShadow: false,
+                        showShadow: true,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -143,7 +141,10 @@ void showLumenSurpriseSheet({
                       child: OutlinedButton.icon(
                         onPressed: books.length > 1 ? pickAnother : null,
                         icon: const Icon(Icons.shuffle_rounded, size: 18),
-                        label: const Text('Another pick'),
+                        label: Text(
+                          'Another pick',
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),

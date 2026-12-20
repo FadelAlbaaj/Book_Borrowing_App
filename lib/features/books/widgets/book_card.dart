@@ -2,14 +2,11 @@ import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_cover_view.dart';
 import 'package:flutter/material.dart';
 
-
-
 class BookCard extends StatelessWidget {
   final BookModel book;
   final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
-  final String? heroTag;
 
   const BookCard({
     super.key,
@@ -17,7 +14,6 @@ class BookCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onFavoriteTap,
-    this.heroTag,
   });
 
   @override
@@ -42,11 +38,7 @@ class BookCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  BookCoverView(
-                    book: book,
-                    reserveFavSpace: true,
-                    heroTag: heroTag,
-                  ),
+                  BookCoverView(book: book, reserveFavSpace: true),
                   PositionedDirectional(
                     top: 8,
                     end: 8,

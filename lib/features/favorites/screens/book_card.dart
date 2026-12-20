@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'favorites_screen.dart';
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/books/models/book.dart';
 

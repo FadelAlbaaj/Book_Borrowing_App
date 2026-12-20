@@ -1,13 +1,15 @@
+import 'package:book_borrowing_app/core/navigation/lumen_page_route.dart';
 import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
+import 'package:book_borrowing_app/features/books/screens/search_screen.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_card.dart';
 import 'package:book_borrowing_app/features/books/widgets/home_header_section.dart';
 import 'package:book_borrowing_app/features/books/widgets/surprise_pick_sheet.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
+import 'package:book_borrowing_app/features/books/screens/book_details_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -86,14 +88,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           context: context,
                           books: booksState.books,
                           onInspect: (book) {
-                            // TODO: Open BookDetailsScreen(book: book)
+                            Navigator.of(context).push(
+                              lumenPageRoute(BookDetailsScreen(book: book)),
+                            );
                           },
                         ),
                         onNotificationsTap: () {
                           // TODO: NotificationsScreen
                         },
                         onSearchTap: () {
-                          // TODO: SearchScreen
+                          Navigator.of(context)
+                              .push(lumenPageRoute(const SearchScreen()));
                         },
                       ),
                     ),
@@ -126,8 +131,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       sliver: SliverGrid(
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final book = booksState.books[index];
-                          final heroTag = 'home-book-${book.id}';
-
                           return Consumer(
                             builder: (context, ref, _) {
                               final isFav = ref.watch(
@@ -138,9 +141,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               return BookCard(
                                 book: book,
                                 isFavorite: isFav,
-                                heroTag: heroTag,
                                 onTap: () {
-                                  // TODO: BookDetailsScreen(book: book, heroTag: heroTag)
+                                  Navigator.of(context).push(
+                                    lumenPageRoute(
+                                      BookDetailsScreen(book: book),
+                                    ),
+                                  );
                                 },
                                 onFavoriteTap: () {
                                   ref
