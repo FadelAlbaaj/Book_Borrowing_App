@@ -2,7 +2,6 @@ import 'package:book_borrowing_app/core/navigation/lumen_page_route.dart';
 import 'package:book_borrowing_app/core/widgets/lumen_floating_dock.dart';
 import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
-import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
 import 'package:book_borrowing_app/features/books/screens/book_details_screen.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_card.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
