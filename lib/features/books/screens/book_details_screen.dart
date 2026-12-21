@@ -6,6 +6,7 @@ import 'package:book_borrowing_app/features/books/providers/books_provider.dart'
 import 'package:book_borrowing_app/features/books/widgets/book_detail_header.dart';
 import 'package:book_borrowing_app/features/books/widgets/state_box.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
+import 'package:book_borrowing_app/features/orders/providers/orders_provider.dart';
 
 import 'package:flutter/material.dart';
 
@@ -56,10 +57,31 @@ class BookDetailsScreen extends ConsumerWidget {
       localFavoritesProvider.select((favs) => favs.containsKey(book.id)),
     );
 
+    final isInBag = ref.watch(
+      borrowBagProvider.select(
+        (items) => items.any((i) => i.book.id == displayBook.id),
+      ),
+    );
+    final isActivelyBorrowed = ref.watch(
+      ordersProvider.select(
+        (orders) => orders.any(
+          (o) =>
+              !o.isArchived && o.books.any((b) => b.bookId == displayBook.id),
+        ),
+      ),
+    );
     final inStock = displayBook.availableQuantity > 0;
     final pagesValue = (displayBook.numberOfPages ?? 0) > 0
         ? '${displayBook.numberOfPages}'
         : (detailsAsync.isLoading ? '...' : '—');
+
+    final String buttonLabel = isActivelyBorrowed
+        ? 'Currently Borrowed — View Orders'
+        : isInBag
+        ? 'In Borrow Bag — View'
+        : inStock
+        ? 'Add to Borrow Bag'
+        : 'Out of Stock';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -198,7 +220,7 @@ class BookDetailsScreen extends ConsumerWidget {
                         //TODO:replace with actual facorites provider
                         onTap: () => ref
                             .read(localFavoritesProvider.notifier)
-                            .toggle(book),
+                            .toggle(displayBook),
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 21,
@@ -210,12 +232,26 @@ class BookDetailsScreen extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
-                      onPressed: inStock
+                      onPressed: isActivelyBorrowed
+                          ? () {
+                              ref
+                                  .read(bottomNavIndexProvider.notifier)
+                                  .setIndex(1);
+                              Navigator.of(context)
+                                  .popUntil((route) => route.isFirst);
+                            }
+                          : isInBag
+                          ? () {
+                              ref
+                                  .read(bottomNavIndexProvider.notifier)
+                                  .setIndex(0);
+                              Navigator.of(context)
+                                  .popUntil((route) => route.isFirst);
+                            }
+                          : inStock
                           ? () => _handleAddToBag(context, ref, displayBook)
                           : null,
-                      child: Text(
-                        inStock ? 'Add to Borrow Bag' : 'Out of Stock',
-                      ),
+                      child: Text(buttonLabel),
                     ),
                   ),
                 ],

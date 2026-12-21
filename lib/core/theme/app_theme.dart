@@ -54,6 +54,11 @@ class AppTheme {
       secondaryContainer: Color(0x29FFE3B3),
       onSecondaryContainer: AppColors.secondary,
       surfaceContainerHighest: AppColors.darkSurfaceAlt,
+
+      inverseSurface: AppColors.darkSurfaceAlt, // #353131
+      onInverseSurface: AppColors.background, // #FFF4E3 (crisp cream text)
+      inversePrimary:
+          AppColors.secondary, // #FFE3B3 (warm apricot icon & action)
     );
 
     return _buildTheme(
@@ -182,9 +187,7 @@ class AppTheme {
         elevation: 6,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
-          ),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
       ),
     );

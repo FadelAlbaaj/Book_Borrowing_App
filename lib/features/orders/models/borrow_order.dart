@@ -10,8 +10,13 @@ enum OrderStage {
 class OrderBookEntry {
   final String title;
   final DateTime returnDate;
+  final String bookId;
 
-  const OrderBookEntry({required this.title, required this.returnDate});
+  const OrderBookEntry({
+    required this.title,
+    required this.returnDate,
+    required this.bookId,
+  });
 }
 
 class BorrowOrder {

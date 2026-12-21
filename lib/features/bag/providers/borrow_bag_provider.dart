@@ -26,7 +26,7 @@ class BorrowBagNotifier extends Notifier<List<BagItem>> {
     if (index < 0 || index >= state.length) return;
     state = [...state]..removeAt(index);
   }
-  
+
   void updateReturnDate(int index, DateTime date) {
     if (index < 0 || index >= state.length) return;
     state = [
@@ -37,10 +37,8 @@ class BorrowBagNotifier extends Notifier<List<BagItem>> {
 
   void clear() => state = [];
 
-  void addItem(BookModel book) {
-    // منع تكرار نفس الكتاب
-    if (state.any((item) => item.book.id == book.id)) return;
-
+  bool addItem(BookModel book) {
+    if (state.any((item) => item.book.id == book.id)) return false;
     state = [
       ...state,
       BagItem(
@@ -48,6 +46,7 @@ class BorrowBagNotifier extends Notifier<List<BagItem>> {
         returnDate: DateTime.now().add(const Duration(days: 14)),
       ),
     ];
+    return true;
   }
 }
 

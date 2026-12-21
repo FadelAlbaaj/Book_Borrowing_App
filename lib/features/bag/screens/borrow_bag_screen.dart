@@ -1,4 +1,5 @@
 import 'package:book_borrowing_app/core/navigation/navigation_provider.dart';
+import 'package:book_borrowing_app/core/widgets/lumen_floating_dock.dart';
 import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
 import 'package:book_borrowing_app/features/bag/providers/borrow_bag_provider.dart';
@@ -142,7 +143,8 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
       0.0,
       (sum, item) => sum + item.book.price,
     );
-    final double bottomSpace = MediaQuery.paddingOf(context).bottom;
+    final double bottomSpace =
+        MediaQuery.paddingOf(context).bottom + LumenFloatingDock.dockHeight;
 
     return Scaffold(
       appBar: AppBar(

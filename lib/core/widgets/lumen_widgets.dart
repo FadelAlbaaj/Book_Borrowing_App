@@ -145,6 +145,8 @@ void showLumenSnackBar(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
+        persist: false,
+        behavior: SnackBarBehavior.floating,
         backgroundColor: isError ? cs.error : cs.inverseSurface,
         duration: const Duration(seconds: 3),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -153,14 +155,14 @@ void showLumenSnackBar(
             Icon(
               isError ? Icons.error_outline_rounded : icon,
               size: 18,
-              color: isError ? cs.onError : cs.inversePrimary,
+              color: isError ? cs.onError : cs.onPrimaryContainer,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
                 style: TextStyle(
-                  color: isError ? cs.onError : cs.onInverseSurface,
+                  color: isError ? cs.onError : cs.onPrimaryContainer,
                 ),
               ),
             ),
@@ -169,7 +171,7 @@ void showLumenSnackBar(
         action: (actionLabel != null && onAction != null)
             ? SnackBarAction(
                 label: actionLabel,
-                textColor: isError ? cs.onError : cs.inversePrimary,
+                textColor: isError ? cs.onError : cs.onPrimaryContainer,
                 onPressed: onAction,
               )
             : null,
