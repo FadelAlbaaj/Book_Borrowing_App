@@ -31,9 +31,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     final bottomSpace =
         MediaQuery.paddingOf(context).bottom + LumenFloatingDock.dockHeight;
 
-    // providers Fadel
-    final booksState = ref.watch(booksProvider);
-
     final favoriteBooks = ref.watch(localFavoritesProvider).values.toList();
 
     final filteredBooks = _selectedCategory == 'All'
@@ -51,7 +48,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Favorites', style: textTheme.titleLarge),
-                Text('Your saving reading shelf', style: textTheme.bodySmall),
+                Text('Your saved reading shelf', style: textTheme.bodySmall),
               ],
             ),
             Container(
@@ -61,7 +58,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                '${favoriteBooks.length}',
+                '${filteredBooks.length}',
                 style: textTheme.labelMedium?.copyWith(
                   color: cs.onSecondaryContainer,
                 ),
@@ -82,13 +79,11 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
 
             const SizedBox(height: 12),
             Expanded(
-              child: booksState.isLoading
-                  ? const LumenLoadingView(message: '')
-                  : filteredBooks.isEmpty
+              child: filteredBooks.isEmpty
                   ? LumenStatusView(
                       message: _selectedCategory == 'All'
                           ? 'Lumen checked the shelves—no saved books yet'
-                          : 'Lumen checked the shelves—no saved in this category yet.',
+                          : 'Lumen checked the shelves—no saved books in this category yet.',
                     )
                   : GridView.builder(
                       padding: EdgeInsets.only(bottom: bottomSpace),

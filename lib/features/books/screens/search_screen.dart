@@ -95,41 +95,79 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     const SizedBox(height: 12),
 
                     // 2. Search Input
-                    TextField(
-                      controller: _searchController,
-                      autofocus: widget.autofocusSearch,
-                      textInputAction: TextInputAction.search,
-                      onChanged: (value) => ref
-                          .read(searchBooksProvider.notifier)
-                          .onQueryChanged(value),
-                      onSubmitted: (_) =>
-                          ref.read(searchBooksProvider.notifier).submitNow(),
-                      decoration: InputDecoration(
-                        hintText:
-                            'Search by book title, author, or category...',
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          size: 20,
-                          color: cs.onSurfaceVariant,
-                        ),
-                        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _searchController,
-                          builder: (_, value, _) {
-                            if (value.text.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return IconButton(
-                              onPressed: _clearQuery,
-                              icon: Icon(
-                                Icons.cancel_rounded,
-                                size: 18,
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _searchController,
+                      builder: (context, value, _) {
+                        final hasText = value.text.isNotEmpty;
+
+                        return TextField(
+                          controller: _searchController,
+                          autofocus: widget.autofocusSearch,
+                          textInputAction: TextInputAction.search,
+                          textAlignVertical: TextAlignVertical.center,
+                          style: theme.textTheme.bodyMedium,
+                          onChanged: (val) => ref
+                              .read(searchBooksProvider.notifier)
+                              .onQueryChanged(val),
+                          onSubmitted: (_) => ref
+                              .read(searchBooksProvider.notifier)
+                              .submitNow(),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            filled: true,
+                            fillColor: cs.surface,
+                            hintText:
+                                'Search by book title, author, or category...',
+                            hintStyle: theme.textTheme.bodySmall,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 14,
+                                right: 8,
+                              ),
+                              child: Icon(
+                                Icons.search_rounded,
+                                size: 19,
                                 color: cs.onSurfaceVariant,
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                            ),
+                            prefixIconConstraints: const BoxConstraints(
+                              minWidth: 0,
+                              minHeight: 0,
+                            ),
+                            suffixIcon: hasText
+                                ? IconButton(
+                                    onPressed: _clearQuery,
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(
+                                      Icons.cancel_rounded,
+                                      size: 18,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  )
+                                : null,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide(
+                                color: cs.outlineVariant,
+                                width: 1.2,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide(
+                                color: cs.primary,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
+
                     const SizedBox(height: 12),
 
                     // 3. Category Filter Chips

@@ -20,7 +20,6 @@ class BookBorrowingApp extends ConsumerWidget {
       themeMode: currentThemeMode,
       debugShowCheckedModeBanner: false,
 
-      
       initialRoute: '/home',
 
       routes: {
@@ -29,7 +28,6 @@ class BookBorrowingApp extends ConsumerWidget {
         '/register': (context) =>
             const Scaffold(body: Center(child: Text('Register'))),
         '/home': (context) => const MainShellScreen(),
-       
       },
     );
   }

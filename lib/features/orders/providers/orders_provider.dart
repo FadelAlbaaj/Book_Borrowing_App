@@ -18,10 +18,12 @@ class OrdersNotifier extends Notifier<List<BorrowOrder>> {
           OrderBookEntry(
             title: 'Notes on Quietude',
             returnDate: DateTime(2026, 12, 5),
+            bookId: 'gdfoingoer',
           ),
           OrderBookEntry(
             title: 'Crafted Systems',
             returnDate: DateTime(2026, 12, 12),
+            bookId: 'oisancoins',
           ),
         ],
         createdAt: DateTime(2026, 12, 1),
@@ -37,6 +39,7 @@ class OrdersNotifier extends Notifier<List<BorrowOrder>> {
           OrderBookEntry(
             title: 'Lanterns of the Old Quarter',
             returnDate: DateTime(2026, 11, 20),
+            bookId: 'dopasomwda',
           ),
         ],
         createdAt: DateTime(2026, 11, 10),
@@ -67,6 +70,7 @@ class OrdersNotifier extends Notifier<List<BorrowOrder>> {
             (item) => OrderBookEntry(
               title: item.book.title,
               returnDate: item.returnDate,
+              bookId: item.book.id,
             ),
           )
           .toList(),
