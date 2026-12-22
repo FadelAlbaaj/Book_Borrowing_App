@@ -74,7 +74,7 @@ class ApiAuthService implements AuthService {
   }) async {
     try {
       final res = await _api.post<Map<String, dynamic>>(
-        '/login',
+        '/auth/login/user',
         data: {'phone': phone, 'password': password},
       );
       return _parse(res);
@@ -91,7 +91,7 @@ class ApiAuthService implements AuthService {
   }) async {
     try {
       final res = await _api.post<Map<String, dynamic>>(
-        '/register',
+        '/auth/register/user',
         data: {
           'name': name,
           'phone': phone,
@@ -108,7 +108,7 @@ class ApiAuthService implements AuthService {
   @override
   Future<void> logout() async {
     try {
-      await _api.post<dynamic>('/logout');
+      await _api.post<dynamic>('/auth/logout/user');
     } on DioException catch (_) {
       // Even if the server call fails we still log out locally.
     }
