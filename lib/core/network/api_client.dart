@@ -32,6 +32,7 @@ class ApiClient {
           final isAuthCall = path.contains('login') || path.contains('register');
           if (e.response?.statusCode == 401 && !isAuthCall) {
             await _prefs.remove(ApiConstants.tokenKey);
+            await _prefs.remove('user'); // ← جديد: حذف بيانات المستخدم أيضاً
             navigatorKey.currentState?.pushNamedAndRemoveUntil(
               AuthScreen.loginRoute,
               (_) => false,

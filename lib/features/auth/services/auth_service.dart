@@ -2,7 +2,7 @@ import 'package:book_borrowing_app/core/network/api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../models/user_model.dart';
-
+//هذا الملف الوحيد الذي يتكلم مع السيرفر في موضوع المصادقة، وفيه نسختان: وهمية وحقيقية.
 class AuthResult {
   const AuthResult({required this.token, required this.user});
   final String token;

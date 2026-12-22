@@ -3,16 +3,17 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/lumen_tokens.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/login_form.dart';
 import '../widgets/register_form.dart';
 
 enum AuthMode { splash, login, register }
 
-class AuthScreen extends StatefulWidget {
+class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({
     super.key,
     this.startAtLogin = false,
@@ -27,10 +28,11 @@ class AuthScreen extends StatefulWidget {
   static const registerRoute = '/register';
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
+class _AuthScreenState extends ConsumerState<AuthScreen>
+    with TickerProviderStateMixin {
   static const _gifAsset = 'assets/images/splash_animation.gif';
   static const _ringSplash = 200.0;
   static const _archHeight = 70.0;
@@ -105,17 +107,12 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     }
   }
 
-  Future<bool> _hasSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('token') != null;
-  }
-
   Future<void> _boot() async {
     final computed = await _gifLength();
     final gifLength = computed > _minGifLength ? computed : _minGifLength;
 
     final minDelay = Future<void>.delayed(gifLength + _endPause);
-    final loggedIn = await _hasSession();
+    final loggedIn = ref.read(authProvider).isLoggedIn;
     await minDelay;
     if (!mounted) return;
 

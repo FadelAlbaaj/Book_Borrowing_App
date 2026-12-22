@@ -1,14 +1,16 @@
 import 'phone_check.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/auth_provider.dart';
+import '../services/auth_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/lumen_tokens.dart';
 
 /// The login form (title, phone, password, button, link to register).
 /// Lives under the gradient header of AuthScreen and fades in while the
 /// header shrinks ([reveal] is the 0 -> 1 animation of that morph).
-class LoginForm extends StatefulWidget {
+class LoginForm extends ConsumerStatefulWidget {
   const LoginForm({
     super.key,
     required this.reveal,
@@ -21,10 +23,10 @@ class LoginForm extends StatefulWidget {
   final VoidCallback onSignedIn;
 
   @override
-  State<LoginForm> createState() => _LoginFormState();
+  ConsumerState<LoginForm> createState() => _LoginFormState();
 }
 
-class _LoginFormState extends State<LoginForm> {
+class _LoginFormState extends ConsumerState<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _phoneCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
@@ -45,17 +47,28 @@ class _LoginFormState extends State<LoginForm> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
-
-    // TODO(Dev1): replace with AuthService.login(phone, password) through the
-    // auth provider, save the token, and show the server error if it fails.
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
-
-    setState(() => _loading = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Welcome back to Lumen!')),
-    );
-    widget.onSignedIn();
+    try {
+      await ref.read(authProvider.notifier).login(
+            phone: _phoneCtrl.text.replaceAll(RegExp(r'\s'), ''),
+            password: _passCtrl.text,
+          );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Welcome back to Lumen!')),
+      );
+      widget.onSignedIn();
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Something went wrong. Try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   /// Fade + slide-up, staggered by [index], driven by the header morph.
@@ -210,44 +223,3 @@ class _LoginFormState extends State<LoginForm> {
     );
   }
 }
-
-// /// Small green check that pops in once the phone number has 9+ digits.
-// class _PhoneCheck extends StatelessWidget {
-//   const _PhoneCheck({required this.controller});
-
-//   final TextEditingController controller;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final isDark = Theme.of(context).brightness == Brightness.dark;
-//     final bg = isDark ? const Color(0x2E7DBD93) : AppColors.successBackgroundLight;
-//     final fg = isDark ? AppColors.successDark : AppColors.successLight;
-
-//     return ValueListenableBuilder<TextEditingValue>(
-//       valueListenable: controller,
-//       builder: (_, value, _) {
-//         final valid = value.text.replaceAll(RegExp(r'\D'), '').length >= 9;
-//         return Padding(
-//           padding: const EdgeInsetsDirectional.only(end: 12),
-//           child: Center(
-//             widthFactor: 1,
-//             child: AnimatedScale(
-//               scale: valid ? 1 : 0.7,
-//               duration: const Duration(milliseconds: 200),
-//               child: AnimatedOpacity(
-//                 opacity: valid ? 1 : 0,
-//                 duration: const Duration(milliseconds: 200),
-//                 child: Container(
-//                   width: 22,
-//                   height: 22,
-//                   decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-//                   child: Icon(Icons.check_rounded, size: 14, color: fg),
-//                 ),
-//               ),
-//             ),
-//           ),
-//         );
-//       },
-//     );
-//   }
-// }
