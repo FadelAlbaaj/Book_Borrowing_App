@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // Exact 5-Color Lumen Studio Palette
@@ -36,4 +36,5 @@ class AppColors {
   static const Color dangerDark = Color(0xFFD96C62);
   static const Color successLight = Color(0xFF366B4A);
   static const Color successDark = Color(0xFF9AD6AE);
+  static const Color successBackgroundLight = Color(0xFFE6F3EA);
 }

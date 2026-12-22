@@ -1,9 +1,11 @@
 import 'package:book_borrowing_app/core/theme/app_theme.dart';
 import 'package:book_borrowing_app/core/theme/theme_mode_provider.dart';
-
+//import 'package:book_borrowing_app/core/navigation/navigation_provider.dart';
+import 'package:book_borrowing_app/core/navigation/navigator_key.dart';
+import 'package:book_borrowing_app/features/auth/screens/auth_screen.dart';
 import 'package:book_borrowing_app/main_shell_screen.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BookBorrowingApp extends ConsumerWidget {
@@ -14,20 +16,20 @@ class BookBorrowingApp extends ConsumerWidget {
     final currentThemeMode = ref.watch(themeModeProvider);
 
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Lumen',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      themeMode: currentThemeMode,
       debugShowCheckedModeBanner: false,
 
-      initialRoute: '/home',
-
+      home: const AuthScreen(),
       routes: {
-        '/login': (context) =>
-            const Scaffold(body: Center(child: Text('Login'))),
-        '/register': (context) =>
-            const Scaffold(body: Center(child: Text('Register'))),
-        '/home': (context) => const MainShellScreen(),
+        AuthScreen.loginRoute: (context) =>
+            const AuthScreen(startAtLogin: true),
+        AuthScreen.registerRoute: (context) =>
+            const AuthScreen(startAtRegister: true),
+        AuthScreen.homeRoute: (context) => const MainShellScreen(),
       },
     );
   }

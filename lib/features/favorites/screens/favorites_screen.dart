@@ -6,7 +6,7 @@ import 'package:book_borrowing_app/features/books/screens/book_details_screen.da
 import 'package:book_borrowing_app/features/books/widgets/book_card.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
 import 'package:book_borrowing_app/features/books/widgets/categories_chip_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {

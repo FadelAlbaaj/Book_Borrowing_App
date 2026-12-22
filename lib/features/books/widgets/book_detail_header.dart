@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_cover_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BookDetailsHeader extends StatelessWidget {
   final BookModel book;

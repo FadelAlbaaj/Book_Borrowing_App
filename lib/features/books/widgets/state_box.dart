@@ -1,11 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StatBox extends StatelessWidget {
   final String value;
   final String label;
   final Color? valueColor;
 
-  const StatBox({super.key, required this.value, required this.label, this.valueColor});
+  const StatBox({
+    super.key,
+    required this.value,
+    required this.label,
+    this.valueColor,
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -1,27 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../providers/shared_prefs_provider.dart';
+
+//الهدف: لا وميض نهاري لمستخدم الوضع الليلي.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const String _key = 'theme_mode';
+
   @override
   ThemeMode build() {
-    _loadTheme();
-    return ThemeMode.light;
-  }
-
-  static const String _key = "theme_mode";
-
-  Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final isDark = prefs.getBool(_key) ?? false;
-    state = isDark ? ThemeMode.dark : ThemeMode.light;
-    //state = ThemeMode.dark;
+    final isDark = ref.read(sharedPrefsProvider).getBool(_key) ?? false;
+    return isDark ? ThemeMode.dark : ThemeMode.light;
   }
 
   Future<void> toggleTheme(bool isDark) async {
     state = isDark ? ThemeMode.dark : ThemeMode.light;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_key, isDark);
+    await ref.read(sharedPrefsProvider).setBool(_key, isDark);
   }
 }
 

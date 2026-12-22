@@ -2,7 +2,7 @@ import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
 import 'package:book_borrowing_app/features/books/widgets/categories_chip_bar.dart';
 import 'package:book_borrowing_app/features/books/widgets/lumen_reading_note_strip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 String _formatCategory(String cat) {

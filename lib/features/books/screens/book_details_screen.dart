@@ -1,5 +1,4 @@
 import 'package:book_borrowing_app/core/navigation/navigation_provider.dart';
-import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/bag/providers/borrow_bag_provider.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/providers/books_provider.dart';
@@ -8,7 +7,7 @@ import 'package:book_borrowing_app/features/books/widgets/state_box.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
 import 'package:book_borrowing_app/features/orders/providers/orders_provider.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
