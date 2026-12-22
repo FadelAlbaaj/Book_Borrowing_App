@@ -94,7 +94,12 @@ class BookService {
       return matchesCat && matchesQuery;
     }).toList();
 
-    return PaginatedBooks(books: filtered, currentPage: page, lastPage: 1);
+    return PaginatedBooks(
+      books: filtered,
+      currentPage: page,
+      lastPage: 1,
+      total: filtered.length,
+    );
   }
 
   static const List<BookModel> _mockBooks = [

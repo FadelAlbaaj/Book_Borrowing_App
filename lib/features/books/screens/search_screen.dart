@@ -61,6 +61,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final searchState = ref.watch(searchBooksProvider);
+    final count = searchState.total ?? searchState.books.length;
 
     return Scaffold(
       body: SafeArea(
@@ -188,7 +189,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         Text(
                           searchState.isLoading
                               ? 'Results'
-                              : '${searchState.books.length} ${searchState.books.length == 1 ? 'Result' : 'Results'}',
+                              : '$count ${count == 1 ? 'Result' : 'Results'}',
                           style: theme.textTheme.titleMedium,
                         ),
                         FilterChip(

@@ -24,17 +24,6 @@ class BookDetailsScreen extends ConsumerWidget {
     BookModel displayBook,
   ) {
     ref.read(borrowBagProvider.notifier).addItem(displayBook);
-
-    showLumenSnackBar(
-      context,
-      message: 'Added "${displayBook.title}" to your borrow bag',
-      icon: Icons.shopping_bag_outlined,
-      actionLabel: 'View Bag',
-      onAction: () {
-        ref.read(bottomNavIndexProvider.notifier).setIndex(0);
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      },
-    );
   }
 
   @override

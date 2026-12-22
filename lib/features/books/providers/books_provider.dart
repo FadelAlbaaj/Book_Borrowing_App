@@ -6,7 +6,7 @@ import 'package:book_borrowing_app/features/books/services/book_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final bookServiceProvider = Provider((ref) {
-  return BookService(ref.read(apiClientProvider), useMock: true);
+  return BookService(ref.read(apiClientProvider), useMock: false);
 });
 
 final categoriesProvider = FutureProvider<List<String>>((ref) {
@@ -28,6 +28,7 @@ class BooksState {
   final bool isLoading;
   final bool isLoadingMore;
   final String? error;
+  final int? total;
 
   const BooksState({
     this.books = const [],
@@ -39,6 +40,7 @@ class BooksState {
     this.isLoading = false,
     this.isLoadingMore = false,
     this.error,
+    this.total,
   });
 
   bool get hasMore => currentPage < lastPage;
@@ -57,6 +59,8 @@ class BooksState {
     bool? isLoadingMore,
     String? error,
     bool clearError = false,
+    int? total,
+    bool clearTotal = false,
   }) {
     return BooksState(
       books: books ?? this.books,
@@ -68,6 +72,7 @@ class BooksState {
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       error: clearError ? null : (error ?? this.error),
+      total: clearTotal ? null : (total ?? this.total),
     );
   }
 }
@@ -128,6 +133,7 @@ class BooksNotifier extends Notifier<BooksState> {
       books: const [],
       currentPage: 0,
       clearError: true,
+      clearTotal: true,
     );
 
     try {
@@ -146,6 +152,7 @@ class BooksNotifier extends Notifier<BooksState> {
         books: result.books,
         currentPage: result.currentPage,
         lastPage: result.lastPage,
+        total: result.total,
         isLoading: false,
       );
     } catch (e) {
@@ -176,6 +183,7 @@ class BooksNotifier extends Notifier<BooksState> {
         books: [...state.books, ...result.books],
         currentPage: result.currentPage,
         lastPage: result.lastPage,
+        total: result.total ?? state.total,
         isLoadingMore: false,
       );
     } catch (e) {

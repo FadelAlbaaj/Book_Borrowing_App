@@ -1,5 +1,4 @@
 import 'package:book_borrowing_app/core/navigation/navigation_provider.dart';
-import 'package:book_borrowing_app/core/widgets/lumen_floating_dock.dart';
 import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
 import 'package:book_borrowing_app/features/bag/providers/borrow_bag_provider.dart';
@@ -56,7 +55,7 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
     if (locationText.isEmpty) {
       showLumenSnackBar(
         context,
-        message: 'Please enter a delivery or pickup location.',
+        message: 'Please enter a delivery or pickup address.',
         isError: true,
       );
       return;
@@ -94,12 +93,12 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
           Center(
             child: TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('No, Cancel'),
+              child: const Text('Cancel'),
             ),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Yes, Confirm'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
@@ -143,10 +142,10 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
       0.0,
       (sum, item) => sum + item.book.price,
     );
-    final double bottomSpace =
-        MediaQuery.paddingOf(context).bottom + LumenFloatingDock.dockHeight;
+    final double bottomSpace = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -156,7 +155,7 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
               children: [
                 Text('Borrow Bag', style: textTheme.titleLarge),
                 Text(
-                  'Set return dates, location & payment',
+                  'Review return dates, location & payment',
                   style: textTheme.bodySmall,
                 ),
               ],
@@ -197,7 +196,7 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Browse Lumen and add books to set return dates.',
+                      'Explore the shelves and add books you’d like to borrow.',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium,
                     ),
@@ -217,14 +216,16 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
               children: [
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.all(16),
                     itemCount: bagItems.length + 1,
                     itemBuilder: (context, index) {
                       if (index == bagItems.length) {
                         return Card(
                           margin: const EdgeInsets.only(top: 12),
                           child: Padding(
-                            padding: const EdgeInsets.all(14),
+                            padding: EdgeInsets.all(14),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -236,20 +237,23 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      'Delivery / Pickup Location',
+                                      'Delivery or Pickup Location',
                                       style: textTheme.titleSmall,
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 10),
                                 TextField(
+                                  style: textTheme.bodyMedium,
                                   controller: _locationController,
                                   decoration: InputDecoration(
                                     isDense: true,
+                                    hintStyle: textTheme.bodySmall,
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 12,
                                     ),
+                                    hintText: 'Enter street, building, or pickup note...',
                                   ),
                                 ),
                                 const SizedBox(height: 16),
@@ -258,7 +262,7 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                     const Icon(Icons.credit_card, size: 18),
                                     const SizedBox(width: 6),
                                     Text(
-                                      'Payment Information',
+                                      'Payment Method',
                                       style: textTheme.titleSmall,
                                     ),
                                   ],
@@ -270,7 +274,10 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                       .map(
                                         (method) => DropdownMenuItem(
                                           value: method,
-                                          child: Text(method),
+                                          child: Text(
+                                            method,
+                                            style: textTheme.bodyMedium,
+                                          ),
                                         ),
                                       )
                                       .toList(),
@@ -318,8 +325,8 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '${book.author} • \$${book.price.toStringAsFixed(2)}',
-                                          style: textTheme.bodyMedium,
+                                          '${book.author} | \$${book.price.toStringAsFixed(2)}',
+                                          style: textTheme.bodySmall,
                                         ),
                                       ],
                                     ),
@@ -336,7 +343,9 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                               ),
                               const SizedBox(height: 12),
                               Material(
+                                borderRadius: BorderRadius.circular(14),
                                 color: cs.secondaryContainer,
+                                clipBehavior: Clip.antiAlias,
                                 child: InkWell(
                                   onTap: () => _pickReturnDate(index, item),
                                   borderRadius: BorderRadius.circular(10),
@@ -362,7 +371,7 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                             ),
                                             const SizedBox(width: 8),
                                             Text(
-                                              'Return date',
+                                              'Return by',
                                               style: textTheme.bodyMedium
                                                   ?.copyWith(
                                                     color:
@@ -375,8 +384,9 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                           children: [
                                             Text(
                                               _formatDate(item.returnDate),
-                                              style: textTheme.bodyMedium
+                                              style: textTheme.labelLarge
                                                   ?.copyWith(
+                                                    fontSize: 13,
                                                     fontWeight: FontWeight.w600,
                                                     color:
                                                         cs.onSecondaryContainer,
@@ -418,7 +428,13 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Total Fee', style: textTheme.titleMedium),
+                            Text(
+                              'Total Fee',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Text(
                               '\$${totalFee.toStringAsFixed(2)}',
                               style: textTheme.titleLarge,

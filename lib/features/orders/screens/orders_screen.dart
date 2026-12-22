@@ -40,8 +40,11 @@ class OrdersScreen extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: cs.secondary,
+                  color: cs.secondaryContainer, // #FFE3B3 in light, 16% #FFE3B3 in dark
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: cs.outlineVariant,
+                  ), // optional subtle edge
                 ),
                 child: TabBar(
                   dividerColor: Colors.transparent,
@@ -51,7 +54,7 @@ class OrdersScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   labelColor: cs.onPrimary,
-                  unselectedLabelColor: cs.onSurfaceVariant,
+                  unselectedLabelColor: cs.onSecondaryContainer, // dark ink in light, warm apricot in dark
                   tabs: const [
                     Tab(text: 'Active Orders'),
                     Tab(text: 'Borrow Archive'),
