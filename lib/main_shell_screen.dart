@@ -37,21 +37,4 @@ class MainShellScreen extends ConsumerWidget {
       ),
     );
   }
-<<<<<<< HEAD
 }
-
-class _PlaceholderTab extends StatelessWidget {
-  final String message;
-
-  const _PlaceholderTab({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(bottom: false, child: LumenStatusView(message: message)),
-    );
-  }
-}
-=======
-}
->>>>>>> 2e85831 (chore: auth cleanup, theme preload, ApiClient, navigatorKey, firebase init)

@@ -20,7 +20,7 @@ class BookBorrowingApp extends ConsumerWidget {
       title: 'Lumen',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      themeMode: currentThemeMode,
       debugShowCheckedModeBanner: false,
 
       home: const AuthScreen(),
