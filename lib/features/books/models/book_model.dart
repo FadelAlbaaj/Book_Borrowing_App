@@ -46,11 +46,12 @@ class PaginatedBooks {
   final List<BookModel> books;
   final int currentPage;
   final int lastPage;
-
+  final int? total;
   const PaginatedBooks({
     required this.books,
     required this.currentPage,
     required this.lastPage,
+    this.total,
   });
 
   bool get hasMore => currentPage < lastPage;
@@ -58,17 +59,19 @@ class PaginatedBooks {
   factory PaginatedBooks.fromJson(
     Map<String, dynamic> json, {
     int fallbackPage = 1,
-    int perPage = 10,
+    int perPage = 40,
   }) {
     final list = (json['data'] as List<dynamic>? ?? [])
         .map((e) => BookModel.fromJson(e as Map<String, dynamic>))
         .toList();
+    final total = int.tryParse('${json['total'] ?? ''}') ?? list.length;
+    final lastPage = (total / perPage).ceil().clamp(1, 999999);
 
-    final current = (json['current_page'] as int?) ?? fallbackPage;
-    final last =
-        (json['last_page'] as int?) ??
-        (list.length >= perPage ? current + 1 : current);
-
-    return PaginatedBooks(books: list, currentPage: current, lastPage: last);
+    return PaginatedBooks(
+      books: list,
+      currentPage: fallbackPage,
+      lastPage: lastPage,
+      total: total,
+    );
   }
 }

@@ -28,6 +28,7 @@ class MainShellScreen extends ConsumerWidget {
     final bagCount = ref.watch(borrowBagCountProvider);
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       extendBody: true,
       body: IndexedStack(index: currentIndex, children: _tabs),
       bottomNavigationBar: LumenFloatingDock(

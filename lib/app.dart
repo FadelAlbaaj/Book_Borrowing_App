@@ -17,7 +17,7 @@ class BookBorrowingApp extends ConsumerWidget {
       title: 'Lumen',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: currentThemeMode,
+      themeMode: ThemeMode.dark,
       debugShowCheckedModeBanner: false,
 
       initialRoute: '/home',
