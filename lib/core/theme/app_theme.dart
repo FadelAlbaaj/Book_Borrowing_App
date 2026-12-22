@@ -1,5 +1,6 @@
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:book_borrowing_app/core/theme/lumen_tokens.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
@@ -113,6 +114,11 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      extensions: [
+        colorScheme.brightness == Brightness.dark
+            ? LumenTokens.dark
+            : LumenTokens.light,
+      ],
       scaffoldBackgroundColor: scaffoldBg,
       dividerColor: colorScheme.outlineVariant,
       textTheme: textTheme,

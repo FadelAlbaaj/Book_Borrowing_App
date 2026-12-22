@@ -8,7 +8,7 @@ import 'package:book_borrowing_app/features/books/widgets/state_box.dart';
 import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
 import 'package:book_borrowing_app/features/orders/providers/orders_provider.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "435106660914",
+    "project_id": "zeina-muamar",
+    "storage_bucket": "zeina-muamar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:435106660914:android:e41e75090e1d46007e722b",
+        "android_client_info": {
+          "package_name": "com.example.book_borrowing_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgTcP0p-89OMIQV1o6KTFsGixjfa-XgdI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

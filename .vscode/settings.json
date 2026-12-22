@@ -1,0 +1,7 @@
+{
+    "java.configuration.updateBuildConfiguration": "disabled",
+    "cmake.ignoreCMakeListsMissing": true,
+    "terminal.integrated.env.windows": {
+        "PATH": "${env:PATH};${env:LOCALAPPDATA}\\Pub\\Cache\\bin"
+    }
+}

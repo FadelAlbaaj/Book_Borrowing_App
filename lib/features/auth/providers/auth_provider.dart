@@ -1,0 +1,84 @@
+import 'dart:convert';
+
+import 'package:book_borrowing_app/core/constants/api_constants.dart';
+import 'package:book_borrowing_app/core/network/api_client.dart';
+import 'package:book_borrowing_app/core/providers/shared_prefs_provider.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/user_model.dart';
+import '../services/auth_service.dart';
+
+final authServiceProvider = Provider<AuthService>((ref) {
+  final useMock = (dotenv.env['USE_MOCK'] ?? 'true') == 'true';
+  return useMock
+      ? MockAuthService()
+      : ApiAuthService(ref.read(apiClientProvider));
+});
+
+class AuthState {
+  const AuthState({this.isLoggedIn = false, this.user});
+  final bool isLoggedIn;
+  final UserModel? user;
+}
+
+class AuthNotifier extends Notifier<AuthState> {
+  static const _userKey = 'user';
+
+  @override
+  AuthState build() {
+    // Synchronous: prefs were loaded in main() before runApp.
+    final prefs = ref.read(sharedPrefsProvider);
+    if (prefs.getString(ApiConstants.tokenKey) == null) {
+      return const AuthState();
+    }
+    UserModel? user;
+    try {
+      final raw = prefs.getString(_userKey);
+      if (raw != null) {
+        user = UserModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      }
+    } catch (_) {}
+    return AuthState(isLoggedIn: true, user: user);
+  }
+
+  Future<void> login({required String phone, required String password}) async {
+    final result = await ref
+        .read(authServiceProvider)
+        .login(phone: phone, password: password);
+    await _save(result);
+  }
+
+  Future<void> register({
+    required String name,
+    required String phone,
+    required String password,
+  }) async {
+    final result = await ref
+        .read(authServiceProvider)
+        .register(name: name, phone: phone, password: password);
+    await _save(result);
+  }
+
+  Future<void> logout() async {
+    // Call the server first: it still needs the token.
+    try {
+      await ref.read(authServiceProvider).logout();
+    } catch (_) {}
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.remove(ApiConstants.tokenKey);
+    await prefs.remove(_userKey);
+    state = const AuthState();
+  }
+
+  Future<void> _save(AuthResult result) async {
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setString(ApiConstants.tokenKey, result.token);
+    await prefs.setString(_userKey, jsonEncode(result.user.toJson()));
+    state = AuthState(isLoggedIn: true, user: result.user);
+  }
+}
+
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
+);

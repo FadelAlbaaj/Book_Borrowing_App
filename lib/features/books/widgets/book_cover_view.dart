@@ -1,5 +1,5 @@
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BookCoverView extends StatelessWidget {
   final BookModel book;
