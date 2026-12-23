@@ -60,6 +60,32 @@ class AuthNotifier extends Notifier<AuthState> {
     await _save(result);
   }
 
+  /// Called by the splash. True = session is fine (or we are offline),
+  /// false = the token is no longer valid and was cleared.
+  Future<bool> verifySession() async {
+    if (!state.isLoggedIn) return false;
+    final service = ref.read(authServiceProvider);
+    if (service is MockAuthService) return true;
+
+    final prefs = ref.read(sharedPrefsProvider);
+    try {
+      final user = await service.me();
+      await prefs.setString(_userKey, jsonEncode(user.toJson()));
+      state = AuthState(isLoggedIn: true, user: user);
+      return true;
+    } on AuthException catch (e) {
+      if (e.unauthorized) {
+        await prefs.remove(ApiConstants.tokenKey);
+        await prefs.remove(_userKey);
+        state = const AuthState();
+        return false;
+      }
+      return true; // no connection: keep the session
+    } catch (_) {
+      return true;
+    }
+  }
+
   Future<void> logout() async {
     // Call the server first: it still needs the token.
     try {

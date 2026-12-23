@@ -3,7 +3,7 @@ import 'package:book_borrowing_app/core/theme/lumen_tokens.dart';
 import 'package:book_borrowing_app/core/theme/theme_mode_provider.dart';
 import 'package:book_borrowing_app/features/auth/providers/auth_provider.dart';
 import 'package:book_borrowing_app/features/auth/screens/auth_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 //إن أضف أقساماً أخرى لشاشة الملف الشخصي (مثل التقارير)، فلا تستبدل الملف. احذف فقط Divider وListTile الخاص باللغة.
 class ProfileScreen extends ConsumerWidget {
@@ -90,7 +90,7 @@ class ProfileScreen extends ConsumerWidget {
         title: const Text('Language'),
         subtitle: const Text('English'),
         trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () {},                                  // ← TODO: التبديل لاحقاً
+        onTap: () {},  //will do nothing...                              // ← TODO: التبديل لاحقاً
       ),
     ],
   ),

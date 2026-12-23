@@ -2,17 +2,30 @@ import 'package:book_borrowing_app/core/network/api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../models/user_model.dart';
-//هذا الملف الوحيد الذي يتكلم مع السيرفر في موضوع المصادقة، وفيه نسختان: وهمية وحقيقية.
+
 class AuthResult {
   const AuthResult({required this.token, required this.user});
   final String token;
   final UserModel user;
 }
 
+/// Backend login accepts max 10 chars, so we always send 09XXXXXXXX.
+String normalizePhone(String input) {
+  var d = input.replaceAll(RegExp(r'\D'), '');
+  if (d.startsWith('00963')) {
+    d = d.substring(5);
+  } else if (d.startsWith('963')) {
+    d = d.substring(3);
+  }
+  if (d.startsWith('0')) d = d.substring(1);
+  return '0$d';
+}
+
 /// Message is safe to show to the user.
 class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.unauthorized = false});
   final String message;
+  final bool unauthorized;
   @override
   String toString() => message;
 }
@@ -24,6 +37,7 @@ abstract class AuthService {
     required String phone,
     required String password,
   });
+  Future<UserModel> me();
   Future<void> logout();
 }
 
@@ -58,11 +72,17 @@ class MockAuthService implements AuthService {
   }
 
   @override
+  Future<UserModel> me() async =>
+      const UserModel(id: 1, name: 'Lumen Reader', phone: '');
+
+  @override
   Future<void> logout() async {}
 }
 
-/// Real Laravel API. Agree on the endpoints and JSON keys with the backend team.
-/// Assumed: POST /login, /register, /logout  ->  { token, user: {id,name,phone} }
+/// Real Laravel API.
+/// POST /auth/register/user, /auth/login/user, /auth/logout/user
+/// GET  /user
+/// Response: { status, message, data: { user, token } }
 class ApiAuthService implements AuthService {
   ApiAuthService(this._api);
   final ApiClient _api;
@@ -75,7 +95,7 @@ class ApiAuthService implements AuthService {
     try {
       final res = await _api.post<Map<String, dynamic>>(
         '/auth/login/user',
-        data: {'phone': phone, 'password': password},
+        data: {'phone': normalizePhone(phone), 'password': password},
       );
       return _parse(res);
     } on DioException catch (e) {
@@ -89,18 +109,47 @@ class ApiAuthService implements AuthService {
     required String phone,
     required String password,
   }) async {
+    // The backend wants firstname + lastname (max 15 chars each).
+    final parts = name.trim().split(RegExp(r'\s+'));
+    final firstname = parts.first;
+    final lastname =
+        parts.length > 1 ? parts.sublist(1).join(' ') : parts.first;
+
     try {
       final res = await _api.post<Map<String, dynamic>>(
         '/auth/register/user',
         data: {
-          'name': name,
-          'phone': phone,
+          'firstname': firstname,
+          'lastname': lastname,
+          'phone': normalizePhone(phone),
           'password': password,
           'password_confirmation': password,
         },
       );
       return _parse(res);
     } on DioException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  /// Current user. Throws AuthException(unauthorized: true) when the token
+  /// is no longer valid.
+  @override
+  Future<UserModel> me() async {
+    try {
+      final res = await _api.get<Map<String, dynamic>>('/user');
+      final body = res.data ?? {};
+      final raw = body['data'] is Map ? body['data'] as Map : body;
+      final map = Map<String, dynamic>.from(raw);
+      return UserModel.fromJson(
+        map['user'] is Map
+            ? Map<String, dynamic>.from(map['user'] as Map)
+            : map,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw const AuthException('Session expired', unauthorized: true);
+      }
       throw _mapError(e);
     }
   }
