@@ -3,9 +3,9 @@ import 'package:book_borrowing_app/core/theme/lumen_tokens.dart';
 import 'package:book_borrowing_app/core/theme/theme_mode_provider.dart';
 import 'package:book_borrowing_app/features/auth/providers/auth_provider.dart';
 import 'package:book_borrowing_app/features/auth/screens/auth_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+//إن أضف أقساماً أخرى لشاشة الملف الشخصي (مثل التقارير)، فلا تستبدل الملف. احذف فقط Divider وListTile الخاص باللغة.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -31,8 +31,10 @@ class ProfileScreen extends ConsumerWidget {
 
     await ref.read(authProvider.notifier).logout();
     if (!context.mounted) return;
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil(AuthScreen.loginRoute, (_) => false);
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AuthScreen.loginRoute,
+      (_) => false,
+    );
   }
 
   @override
@@ -72,30 +74,27 @@ class ProfileScreen extends ConsumerWidget {
               style: text.bodySmall?.copyWith(fontSize: 13),
             ),
             const SizedBox(height: 28),
-            Card(
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    secondary: Icon(
-                      Icons.dark_mode_rounded,
-                      color: t.textMuted,
-                    ),
-                    title: const Text('Dark mode'),
-                    value: isDark,
-                    onChanged: (v) =>
-                        ref.read(themeModeProvider.notifier).toggleTheme(v),
-                  ),
-                  Divider(height: 1, color: t.border),
-                  ListTile(
-                    leading: Icon(Icons.language_rounded, color: t.textMuted),
-                    title: const Text('Language'),
-                    subtitle: const Text('English'),
-                    // TODO(Day 3): switch Arabic / English here.
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
+         Card(
+  child: Column(
+    children: [
+      SwitchListTile(
+        secondary: Icon(Icons.dark_mode_rounded, color: t.textMuted),
+        title: const Text('Dark mode'),
+        value: isDark,
+        onChanged: (v) =>
+            ref.read(themeModeProvider.notifier).toggleTheme(v),
+      ),
+      Divider(height: 1, color: t.border),           // ← جديد
+      ListTile(
+        leading: Icon(Icons.language_rounded, color: t.textMuted),
+        title: const Text('Language'),
+        subtitle: const Text('English'),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () {},                                  // ← TODO: التبديل لاحقاً
+      ),
+    ],
+  ),
+),
             const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () => _confirmLogout(context, ref),
