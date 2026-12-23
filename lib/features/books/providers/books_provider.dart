@@ -9,15 +9,6 @@ final bookServiceProvider = Provider((ref) {
   return BookService(ref.read(apiClientProvider), useMock: false);
 });
 
-final categoriesProvider = FutureProvider<List<String>>((ref) {
-  return ref.read(bookServiceProvider).fetchCategories();
-});
-
-final bookDetailsProvider = FutureProvider.autoDispose
-    .family<BookModel, String>((ref, bookId) {
-      return ref.read(bookServiceProvider).fetchBooksById(bookId);
-    });
-
 class BooksState {
   final List<BookModel> books;
   final int currentPage;
@@ -196,6 +187,15 @@ class BooksNotifier extends Notifier<BooksState> {
 final booksProvider = NotifierProvider<BooksNotifier, BooksState>(
   BooksNotifier.new,
 );
-// Auto-disposed instance for SearchScreen
+
 final searchBooksProvider =
     NotifierProvider.autoDispose<BooksNotifier, BooksState>(BooksNotifier.new);
+
+final categoriesProvider = FutureProvider<List<String>>((ref) {
+  return ref.read(bookServiceProvider).fetchCategories();
+});
+
+final bookDetailsProvider = FutureProvider.autoDispose
+    .family<BookModel, String>((ref, bookId) {
+      return ref.read(bookServiceProvider).fetchBooksById(bookId);
+    });
