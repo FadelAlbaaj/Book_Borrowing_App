@@ -202,7 +202,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 child: FloatingActionButton.small(
-                  heroTag: 'home-scroll-top',
                   onPressed: _scrollToTop,
                   backgroundColor: cs.primary,
                   foregroundColor: cs.onPrimary,
