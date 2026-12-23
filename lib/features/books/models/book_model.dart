@@ -54,8 +54,6 @@ class PaginatedBooks {
     this.total,
   });
 
-  bool get hasMore => currentPage < lastPage;
-
   factory PaginatedBooks.fromJson(
     Map<String, dynamic> json, {
     int fallbackPage = 1,

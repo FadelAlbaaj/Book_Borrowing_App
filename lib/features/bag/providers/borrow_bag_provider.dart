@@ -1,22 +1,15 @@
 import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
+import 'package:book_borrowing_app/features/books/services/book_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BorrowBagNotifier extends Notifier<List<BagItem>> {
   @override
   List<BagItem> build() {
-    // بيانات تجريبية مؤقتة للاختبار
+    final starterBook = BookService.mockBooks.firstWhere((b) => b.id == '11');
     return [
       BagItem(
-        book: const BookModel(
-          id: '1',
-          title: 'Lanterns of the Old Quarter',
-          author: 'Nadia Al-Mansour',
-          category: 'Literature',
-          availableQuantity: 4,
-          price: 3.50,
-          description: 'Sample book',
-        ),
+        book: starterBook,
         returnDate: DateTime.now().add(const Duration(days: 14)),
       ),
     ];

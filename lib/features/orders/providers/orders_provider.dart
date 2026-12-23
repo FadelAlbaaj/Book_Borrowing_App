@@ -9,37 +9,37 @@ class OrdersNotifier extends Notifier<List<BorrowOrder>> {
     return [
       BorrowOrder(
         id: '#2041',
-        totalFee: 7.00,
+        totalFee: 7.50,
         isPaid: true,
         location: 'Jaramana, Main St',
         paymentMethod: 'Syriatel Cash',
         stage: OrderStage.shipped,
         books: [
           OrderBookEntry(
-            title: 'Notes on Quietude',
-            returnDate: DateTime(2026, 12, 5),
-            bookId: 'gdfoingoer',
+            title: 'Meditations',
+            returnDate: DateTime(2027, 1, 5),
+            bookId: '10',
           ),
           OrderBookEntry(
-            title: 'Crafted Systems',
-            returnDate: DateTime(2026, 12, 12),
-            bookId: 'oisancoins',
+            title: 'Clean Code',
+            returnDate: DateTime(2027, 1, 12),
+            bookId: '13',
           ),
         ],
-        createdAt: DateTime(2026, 12, 1),
+        createdAt: DateTime(2026, 12, 18),
       ),
       BorrowOrder(
         id: '#2019',
-        totalFee: 3.50,
+        totalFee: 3.00,
         isPaid: true,
         location: 'Jaramana, Rif Dimashq — Building 12',
         paymentMethod: 'Cash on Delivery',
         stage: OrderStage.received,
         books: [
           OrderBookEntry(
-            title: 'Lanterns of the Old Quarter',
+            title: '1984',
             returnDate: DateTime(2026, 11, 20),
-            bookId: 'dopasomwda',
+            bookId: '1',
           ),
         ],
         createdAt: DateTime(2026, 11, 10),
