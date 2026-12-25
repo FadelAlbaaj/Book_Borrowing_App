@@ -40,7 +40,7 @@ class BookDetailsScreen extends ConsumerWidget {
         (displayBook.coverUrl != null && displayBook.coverUrl!.isNotEmpty)
         ? displayBook
         : book;
-    //TODO: replace with actual favorites provider
+
     final isFavorite = ref.watch(
       localFavoritesProvider.select((favs) => favs.containsKey(book.id)),
     );
@@ -211,7 +211,6 @@ class BookDetailsScreen extends ConsumerWidget {
                       ),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
-                        //TODO:replace with actual facorites provider
                         onTap: () => ref
                             .read(localFavoritesProvider.notifier)
                             .toggle(displayBook),
