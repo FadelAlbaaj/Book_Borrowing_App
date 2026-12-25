@@ -1,4 +1,3 @@
-import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,26 +6,57 @@ class OrderCard extends StatelessWidget {
 
   const OrderCard({super.key, required this.order});
 
+  static const List<OrderStage> _deliveryStages = [
+    OrderStage.preparing,
+    OrderStage.shipped,
+    OrderStage.received,
+  ];
+
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
-    final year = date.year.toString();
-    return '$year-$month-$day';
+    return '${date.year}-$month-$day';
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final currentIndex = OrderStage.values.indexOf(order.stage);
-    final activeColor = cs.primary;
-    final inactiveColor = cs.secondary.withValues(alpha: 0.4);
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final paidBg = isDark
-        ? AppColors.successDark.withValues(alpha: 0.18)
-        : AppColors.successLight.withValues(alpha: 0.14);
-    final paidFg = isDark ? AppColors.successDark : AppColors.successLight;
+    // A closed order has completed all delivery stages.
+    final effectiveStage = order.stage == OrderStage.closed
+        ? OrderStage.received
+        : order.stage;
+
+    final currentIndex = _deliveryStages.indexOf(effectiveStage);
+    final showProgress = currentIndex >= 0;
+
+    late final Color statusBackground;
+    late final Color statusForeground;
+
+    switch (order.stage) {
+      case OrderStage.preparing:
+      case OrderStage.shipped:
+        statusBackground = cs.primaryContainer;
+        statusForeground = cs.onPrimaryContainer;
+        break;
+
+      case OrderStage.received:
+      case OrderStage.closed:
+        statusBackground = cs.tertiaryContainer;
+        statusForeground = cs.onTertiaryContainer;
+        break;
+
+      case OrderStage.canceled:
+        statusBackground = cs.errorContainer;
+        statusForeground = cs.onErrorContainer;
+        break;
+
+      case OrderStage.unknown:
+        statusBackground = cs.surfaceContainerHighest;
+        statusForeground = cs.onSurfaceVariant;
+        break;
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
@@ -35,6 +65,7 @@ class OrderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Order ID and current status.
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -50,94 +81,189 @@ class OrderCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: order.isPaid ? paidBg : cs.error,
+                    color: statusBackground,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
-                    '${order.isPaid ? 'Paid' : 'Unpaid'} • \$${order.totalFee.toStringAsFixed(2)}',
+                    order.stage.label,
                     style: textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: order.isPaid ? paidFg : cs.onError,
+                      color: statusForeground,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+
+            const SizedBox(height: 8),
+
+            // Payment type and total.
+            Text(
+              '${order.paymentMethod} • '
+              '\$${order.totalFee.toStringAsFixed(2)}',
+              style: textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            // Books included in the order.
             ...order.books.map(
               (book) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    Icon(Icons.menu_book_outlined, size: 16, color: cs.primary),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '• ${book.title}',
+                        '${book.title}'
+                        '${book.copies > 1 ? ' × ${book.copies}' : ''}',
                         style: textTheme.bodyMedium,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Return date: ${_formatDate(book.returnDate)}',
-                      style: textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+
+            if (order.books.isEmpty)
+              Text(
+                'Book details are not available.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+
+            const SizedBox(height: 12),
+
+            // One return date for the entire order.
+            Row(
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  size: 16,
+                  color: cs.primary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Return by: ${_formatDate(order.dueDate)}',
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            // Delivery location.
             Row(
               children: [
                 Icon(Icons.location_on_outlined, size: 16, color: cs.primary),
-                const SizedBox(width: 4),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '${order.location} • ${order.paymentMethod}',
+                    order.location.isEmpty
+                        ? 'No delivery location provided'
+                        : order.location,
                     style: textTheme.bodySmall,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: List.generate(OrderStage.values.length, (i) {
-                final stage = OrderStage.values[i];
-                final isReached = i <= currentIndex;
-                final isCurrent = i == currentIndex;
 
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: i < OrderStage.values.length - 1 ? 8 : 0,
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: isReached ? activeColor : inactiveColor,
-                            borderRadius: BorderRadius.circular(4),
+            if (order.penalty > 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Penalty: \$${order.penalty.toStringAsFixed(2)}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 16),
+
+            // Delivery progress: Preparing -> Shipped -> Received.
+            if (showProgress)
+              Row(
+                children: List.generate(_deliveryStages.length, (index) {
+                  final stage = _deliveryStages[index];
+                  final isReached = index <= currentIndex;
+                  final isCurrent = index == currentIndex;
+
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: index < _deliveryStages.length - 1 ? 8 : 0,
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: isReached
+                                  ? cs.primary
+                                  : cs.secondary.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          stage.label,
-                          style: textTheme.bodySmall?.copyWith(
-                            fontWeight: isCurrent
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: isReached
-                                ? cs.onSurface
-                                : cs.onSurfaceVariant,
+                          const SizedBox(height: 8),
+                          Text(
+                            stage.label,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodySmall?.copyWith(
+                              fontWeight: isCurrent
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: isReached
+                                  ? cs.onSurface
+                                  : cs.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }),
-            ),
+                  );
+                }),
+              ),
+
+            if (order.stage == OrderStage.closed) ...[
+              const SizedBox(height: 10),
+              Text(
+                'All books have been returned.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.tertiary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+
+            if (order.stage == OrderStage.canceled) ...[
+              const SizedBox(height: 10),
+              Text(
+                'This order has been canceled.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+
+            if (order.stage == OrderStage.unknown) ...[
+              const SizedBox(height: 10),
+              Text(
+                'The server returned an unrecognized order status.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+
             const SizedBox(height: 14),
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -155,7 +281,7 @@ class OrderCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Order status & payment are updated by the library owner only',
+                      'Order status is updated by the library owner only.',
                       style: textTheme.bodySmall,
                     ),
                   ),

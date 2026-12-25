@@ -12,9 +12,8 @@ class OrdersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final orders = ref.watch(ordersProvider);
-    final activeOrders = orders.where((o) => !o.isArchived).toList();
-    final archivedOrders = orders.where((o) => o.isArchived).toList();
+    final ordersAsync = ref.watch(ordersProvider);
+
     final bottomSpace =
         MediaQuery.paddingOf(context).bottom + LumenFloatingDock.dockHeight;
 
@@ -40,11 +39,9 @@ class OrdersScreen extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: cs.secondaryContainer, // #FFE3B3 in light, 16% #FFE3B3 in dark
+                  color: cs.secondaryContainer,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: cs.outlineVariant,
-                  ), // optional subtle edge
+                  border: Border.all(color: cs.outlineVariant),
                 ),
                 child: TabBar(
                   dividerColor: Colors.transparent,
@@ -54,7 +51,7 @@ class OrdersScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   labelColor: cs.onPrimary,
-                  unselectedLabelColor: cs.onSecondaryContainer, // dark ink in light, warm apricot in dark
+                  unselectedLabelColor: cs.onSecondaryContainer,
                   tabs: const [
                     Tab(text: 'Active Orders'),
                     Tab(text: 'Borrow Archive'),
@@ -64,17 +61,67 @@ class OrdersScreen extends ConsumerWidget {
             ),
           ),
         ),
-        body: TabBarView(
+
+        body: ordersAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+
+          error: (error, stackTrace) => _buildErrorView(context, ref, error),
+
+          data: (orders) {
+            final activeOrders = orders
+                .where((order) => !order.isArchived)
+                .toList();
+
+            final archivedOrders = orders
+                .where((order) => order.isArchived)
+                .toList();
+
+            return TabBarView(
+              children: [
+                _buildOrdersList(
+                  activeOrders,
+                  emptyText: 'No active orders',
+                  bottomSpace: bottomSpace,
+                  onRefresh: () => ref.read(ordersProvider.notifier).refresh(),
+                ),
+                _buildOrdersList(
+                  archivedOrders,
+                  emptyText: 'No archived orders',
+                  bottomSpace: bottomSpace,
+                  onRefresh: () => ref.read(ordersProvider.notifier).refresh(),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorView(BuildContext context, WidgetRef ref, Object error) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _buildOrdersList(
-              activeOrders,
-              emptyText: 'No active orders',
-              bottomSpace: bottomSpace,
+            Icon(Icons.cloud_off_rounded, size: 48, color: cs.error),
+            const SizedBox(height: 16),
+            Text('Could not load orders', style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(
+              error.toString(),
+              textAlign: TextAlign.center,
+              style: textTheme.bodySmall,
             ),
-            _buildOrdersList(
-              archivedOrders,
-              emptyText: 'No archived orders',
-              bottomSpace: bottomSpace,
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () => ref.read(ordersProvider.notifier).refresh(),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try Again'),
             ),
           ],
         ),
@@ -86,15 +133,34 @@ class OrdersScreen extends ConsumerWidget {
     List<BorrowOrder> orders, {
     required String emptyText,
     required double bottomSpace,
+    required Future<void> Function() onRefresh,
   }) {
     if (orders.isEmpty) {
-      return LumenStatusView(message: emptyText);
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomSpace),
+          children: [
+            SizedBox(
+              height: 250,
+              child: Center(child: LumenStatusView(message: emptyText)),
+            ),
+          ],
+        ),
+      );
     }
 
-    return ListView.builder(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomSpace),
-      itemCount: orders.length,
-      itemBuilder: (context, index) => OrderCard(order: orders[index]),
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomSpace),
+        itemCount: orders.length,
+        itemBuilder: (context, index) {
+          return OrderCard(order: orders[index]);
+        },
+      ),
     );
   }
 }
