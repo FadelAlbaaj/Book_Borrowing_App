@@ -15,47 +15,71 @@ class BorrowBagScreen extends ConsumerStatefulWidget {
 
 class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
   final TextEditingController _locationController = TextEditingController(
-    text: 'Jaramana, Rif Dimashq — Building 12',
+    text: 'Jaramana, Rif Dimashq - Building 12',
   );
 
-  final List<String> _paymentMethods = const [
-    'Cash on Delivery',
-    'Syriatel Cash',
-    'Card on Pickup',
-  ];
-  String _selectedPayment = 'Cash on Delivery';
+  DateTime _selectedDueDate = DateTime.now().add(const Duration(days: 14));
+
+  bool _isSubmitting = false;
+
+  DateTime _dateOnly(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
-    final year = date.year.toString();
-    return '$year/$month/$day';
+    return '${date.year}-$month-$day';
   }
 
-  Future<void> _pickReturnDate(int index, BagItem currentItem) async {
-    final now = DateTime.now();
+  Future<void> _pickDueDate() async {
+    final today = _dateOnly(DateTime.now());
+    final lastAllowedDate = today.add(const Duration(days: 30));
+
+    var initialDate = _dateOnly(_selectedDueDate);
+
+    if (initialDate.isBefore(today)) {
+      initialDate = today;
+    } else if (initialDate.isAfter(lastAllowedDate)) {
+      initialDate = lastAllowedDate;
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: currentItem.returnDate.isAfter(now)
-          ? currentItem.returnDate
-          : now,
-      firstDate: now,
-      lastDate: DateTime(now.year + 2),
+      initialDate: initialDate,
+      firstDate: today,
+      lastDate: lastAllowedDate,
     );
 
-    if (picked != null) {
-      ref.read(borrowBagProvider.notifier).updateReturnDate(index, picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDueDate = _dateOnly(picked);
+      });
     }
   }
 
   Future<void> _confirmBorrow(List<BagItem> bagItems, double totalFee) async {
-    if (bagItems.isEmpty) return;
+    if (_isSubmitting || bagItems.isEmpty) return;
 
     final locationText = _locationController.text.trim();
+
     if (locationText.isEmpty) {
       showLumenSnackBar(
         context,
         message: 'Please enter a delivery or pickup address.',
+        isError: true,
+      );
+      return;
+    }
+
+    final today = _dateOnly(DateTime.now());
+    final latestDate = today.add(const Duration(days: 30));
+    final dueDate = _dateOnly(_selectedDueDate);
+
+    if (dueDate.isBefore(today) || dueDate.isAfter(latestDate)) {
+      showLumenSnackBar(
+        context,
+        message: 'Return date must be within 30 days.',
         isError: true,
       );
       return;
@@ -86,15 +110,18 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
             const SizedBox(height: 12),
             Text('Location: $locationText', style: textTheme.bodySmall),
             const SizedBox(height: 4),
-            Text('Payment: $_selectedPayment', style: textTheme.bodySmall),
+            Text(
+              'Return date: ${_formatDate(dueDate)}',
+              style: textTheme.bodySmall,
+            ),
+            const SizedBox(height: 4),
+            Text('Payment: Cash', style: textTheme.bodySmall),
           ],
         ),
         actions: [
-          Center(
-            child: TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
-            ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -106,24 +133,39 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    final createdOrder = ref
-        .read(ordersProvider.notifier)
-        .createOrder(
-          items: bagItems,
-          location: locationText,
-          paymentMethod: _selectedPayment,
-        );
+    setState(() => _isSubmitting = true);
 
-    ref.read(borrowBagProvider.notifier).clear();
+    try {
+      final createdOrder = await ref
+          .read(ordersProvider.notifier)
+          .createOrder(
+            items: bagItems,
+            location: locationText,
+            dueDate: dueDate,
+          );
 
-    showLumenSnackBar(
-      context,
-      message: 'Order ${createdOrder.id} confirmed - $_selectedPayment',
-      icon: Icons.check_circle_outline_rounded,
-    );
+      if (!mounted) return;
 
-    // Navigate to Orders tab (index 1)
-    ref.read(bottomNavIndexProvider.notifier).setIndex(1);
+      // Clear the bag only after the backend confirms success.
+      ref.read(borrowBagProvider.notifier).clear();
+
+      showLumenSnackBar(
+        context,
+        message: 'Order ${createdOrder.id} confirmed - Cash',
+        icon: Icons.check_circle_outline_rounded,
+      );
+
+      // Navigate to the Orders tab.
+      ref.read(bottomNavIndexProvider.notifier).setIndex(1);
+    } catch (error) {
+      if (!mounted) return;
+
+      showLumenSnackBar(context, message: error.toString(), isError: true);
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -137,12 +179,14 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final bagItems = ref.watch(borrowBagProvider);
-    final bool isEmpty = bagItems.isEmpty;
-    final double totalFee = bagItems.fold<double>(
+    final isEmpty = bagItems.isEmpty;
+
+    final totalFee = bagItems.fold<double>(
       0.0,
       (sum, item) => sum + item.book.price,
     );
-    final double bottomSpace = MediaQuery.paddingOf(context).bottom;
+
+    final bottomSpace = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -155,7 +199,7 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
               children: [
                 Text('Borrow Bag', style: textTheme.titleLarge),
                 Text(
-                  'Review return dates, location & payment',
+                  'Review return date, location & payment',
                   style: textTheme.bodySmall,
                 ),
               ],
@@ -196,14 +240,13 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Explore the shelves and add books you’d like to borrow.',
+                      'Explore the shelves and add books you would like to borrow.',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: () {
-                        // Go Home (index 2)
                         ref.read(bottomNavIndexProvider.notifier).setIndex(2);
                       },
                       child: const Text('Browse Books'),
@@ -218,14 +261,15 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                   child: ListView.builder(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     itemCount: bagItems.length + 1,
                     itemBuilder: (context, index) {
+                      // Final card: location, due date and payment.
                       if (index == bagItems.length) {
                         return Card(
                           margin: const EdgeInsets.only(top: 12),
                           child: Padding(
-                            padding: EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(14),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -256,10 +300,65 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                     hintText: 'Enter street, building, or pickup note...',
                                   ),
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 18),
                                 Row(
                                   children: [
-                                    const Icon(Icons.credit_card, size: 18),
+                                    const Icon(Icons.calendar_today, size: 18),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Return Date',
+                                      style: textTheme.titleSmall,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Material(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: cs.secondaryContainer,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: _isSubmitting ? null : _pickDueDate,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 13,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            _formatDate(_selectedDueDate),
+                                            style: textTheme.labelLarge
+                                                ?.copyWith(
+                                                  color:
+                                                      cs.onSecondaryContainer,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          Icon(
+                                            Icons.keyboard_arrow_down,
+                                            color: cs.onSecondaryContainer,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'The return date can be up to 30 days from today.',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.payments_outlined,
+                                      size: 18,
+                                    ),
                                     const SizedBox(width: 6),
                                     Text(
                                       'Payment Method',
@@ -268,32 +367,25 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                DropdownButtonFormField<String>(
-                                  initialValue: _selectedPayment,
-                                  items: _paymentMethods
-                                      .map(
-                                        (method) => DropdownMenuItem(
-                                          value: method,
-                                          child: Text(
-                                            method,
-                                            style: textTheme.bodyMedium,
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(() {
-                                        _selectedPayment = value;
-                                      });
-                                    }
-                                  },
-                                  decoration: InputDecoration(
-                                    isDense: true,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 12,
-                                    ),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 13,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: cs.surfaceContainerHighest,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.money,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Text('Cash', style: textTheme.bodyMedium),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -308,102 +400,34 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                       return Card(
                         child: Padding(
                           padding: const EdgeInsets.all(14),
-                          child: Column(
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          book.title,
-                                          style: textTheme.titleMedium,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          '${book.author} | \$${book.price.toStringAsFixed(2)}',
-                                          style: textTheme.bodySmall,
-                                        ),
-                                      ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      book.title,
+                                      style: textTheme.titleMedium,
                                     ),
-                                  ),
-                                  IconButton(
-                                    onPressed: () {
-                                      ref
-                                          .read(borrowBagProvider.notifier)
-                                          .removeAt(index);
-                                    },
-                                    icon: const Icon(Icons.close),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Material(
-                                borderRadius: BorderRadius.circular(14),
-                                color: cs.secondaryContainer,
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  onTap: () => _pickReturnDate(index, item),
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 10,
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${book.author} | \$${book.price.toStringAsFixed(2)}',
+                                      style: textTheme.bodySmall,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: cs.secondaryContainer,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              Icons.calendar_today,
-                                              size: 16,
-                                              color: cs.onSecondaryContainer,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              'Return by',
-                                              style: textTheme.bodyMedium
-                                                  ?.copyWith(
-                                                    color:
-                                                        cs.onSecondaryContainer,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              _formatDate(item.returnDate),
-                                              style: textTheme.labelLarge
-                                                  ?.copyWith(
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w600,
-                                                    color:
-                                                        cs.onSecondaryContainer,
-                                                  ),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Icon(
-                                              Icons.keyboard_arrow_down,
-                                              size: 18,
-                                              color: cs.onSecondaryContainer,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  ],
                                 ),
+                              ),
+                              IconButton(
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () {
+                                        ref
+                                            .read(borrowBagProvider.notifier)
+                                            .removeAt(index);
+                                      },
+                                icon: const Icon(Icons.close),
                               ),
                             ],
                           ),
@@ -412,7 +436,6 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                     },
                   ),
                 ),
-
                 Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, bottomSpace),
                   child: Container(
@@ -443,8 +466,18 @@ class _BorrowBagScreenState extends ConsumerState<BorrowBagScreen> {
                         ),
                         const SizedBox(height: 12),
                         FilledButton(
-                          onPressed: () => _confirmBorrow(bagItems, totalFee),
-                          child: const Text('Confirm Borrow'),
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => _confirmBorrow(bagItems, totalFee),
+                          child: _isSubmitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text('Confirm Borrow'),
                         ),
                       ],
                     ),

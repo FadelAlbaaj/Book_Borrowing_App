@@ -1,86 +1,53 @@
-import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
 
-class OrdersNotifier extends Notifier<List<BorrowOrder>> {
-  int _nextOrderNumber = 2042;
+import 'package:book_borrowing_app/core/network/api_client.dart';
+import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
+import 'package:book_borrowing_app/features/orders/models/borrow_order.dart';
+import 'package:book_borrowing_app/features/orders/services/orders_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final ordersServiceProvider = Provider<OrdersService>((ref) {
+  return OrdersService(ref.read(apiClientProvider));
+});
+
+class OrdersNotifier extends AsyncNotifier<List<BorrowOrder>> {
   @override
-  List<BorrowOrder> build() {
-    return [
-      BorrowOrder(
-        id: '#2041',
-        totalFee: 7.50,
-        isPaid: true,
-        location: 'Jaramana, Main St',
-        paymentMethod: 'Syriatel Cash',
-        stage: OrderStage.shipped,
-        books: [
-          OrderBookEntry(
-            title: 'Meditations',
-            returnDate: DateTime(2027, 1, 5),
-            bookId: '10',
-          ),
-          OrderBookEntry(
-            title: 'Clean Code',
-            returnDate: DateTime(2027, 1, 12),
-            bookId: '13',
-          ),
-        ],
-        createdAt: DateTime(2026, 12, 18),
-      ),
-      BorrowOrder(
-        id: '#2019',
-        totalFee: 3.00,
-        isPaid: true,
-        location: 'Jaramana, Rif Dimashq — Building 12',
-        paymentMethod: 'Cash on Delivery',
-        stage: OrderStage.received,
-        books: [
-          OrderBookEntry(
-            title: '1984',
-            returnDate: DateTime(2026, 11, 20),
-            bookId: '1',
-          ),
-        ],
-        createdAt: DateTime(2026, 11, 10),
-      ),
-    ];
+  Future<List<BorrowOrder>> build() async {
+    return ref.read(ordersServiceProvider).fetchOrders();
   }
 
-  BorrowOrder createOrder({
+  /// Create an order on the Laravel backend.
+  Future<BorrowOrder> createOrder({
     required List<BagItem> items,
     required String location,
-    required String paymentMethod,
-  }) {
-    final totalFee = items.fold<double>(
-      0.0,
-      (sum, item) => sum + item.book.price,
-    );
+    required DateTime dueDate,
+  }) async {
+    final newOrder = await ref.read(ordersServiceProvider).createOrder(
+          items: items,
+          location: location,
+          dueDate: dueDate,
+        );
 
-    final newOrder = BorrowOrder(
-      id: '#${_nextOrderNumber++}',
-      totalFee: totalFee,
-      isPaid: paymentMethod == 'Syriatel Cash',
-      location: location.trim(),
-      paymentMethod: paymentMethod,
-      stage: OrderStage.preparing,
-      createdAt: DateTime.now(),
-      books: items
-          .map(
-            (item) => OrderBookEntry(
-              title: item.book.title,
-              returnDate: item.returnDate,
-              bookId: item.book.id,
-            ),
-          )
-          .toList(),
-    );
+    final currentOrders = state.asData?.value ?? [];
 
-    state = [newOrder, ...state];
+    state = AsyncData([
+      newOrder,
+      ...currentOrders,
+    ]);
+
     return newOrder;
+  }
+
+  /// Reload orders from the backend.
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+
+    state = await AsyncValue.guard(
+      () => ref.read(ordersServiceProvider).fetchOrders(),
+    );
   }
 }
 
-final ordersProvider = NotifierProvider<OrdersNotifier, List<BorrowOrder>>(
+final ordersProvider =
+    AsyncNotifierProvider<OrdersNotifier, List<BorrowOrder>>(
   OrdersNotifier.new,
 );

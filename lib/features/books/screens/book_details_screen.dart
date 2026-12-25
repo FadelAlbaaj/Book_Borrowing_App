@@ -51,12 +51,18 @@ class BookDetailsScreen extends ConsumerWidget {
       ),
     );
     final isActivelyBorrowed = ref.watch(
-      ordersProvider.select(
-        (orders) => orders.any(
-          (o) =>
-              !o.isArchived && o.books.any((b) => b.bookId == displayBook.id),
-        ),
-      ),
+      ordersProvider.select((ordersAsync) {
+        final orders = ordersAsync.asData?.value;
+
+        if (orders == null) return false;
+
+        return orders.any(
+          (order) =>
+              !order.isArchived &&
+              !order.isCanceled &&
+              order.books.any((book) => book.bookId == displayBook.id),
+        );
+      }),
     );
     final inStock = displayBook.availableQuantity > 0;
     final pagesValue = (displayBook.numberOfPages ?? 0) > 0

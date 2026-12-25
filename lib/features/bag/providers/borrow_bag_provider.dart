@@ -1,19 +1,13 @@
 import 'package:book_borrowing_app/features/bag/models/bag_item.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
-import 'package:book_borrowing_app/features/books/services/book_service.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BorrowBagNotifier extends Notifier<List<BagItem>> {
   @override
-  List<BagItem> build() {
-    final starterBook = BookService.mockBooks.firstWhere((b) => b.id == '11');
-    return [
-      BagItem(
-        book: starterBook,
-        returnDate: DateTime.now().add(const Duration(days: 14)),
-      ),
-    ];
-  }
+List<BagItem> build() {
+  return [];
+}
 
   void removeAt(int index) {
     if (index < 0 || index >= state.length) return;
