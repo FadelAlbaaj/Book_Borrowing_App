@@ -1,3 +1,4 @@
+import 'package:book_borrowing_app/core/widgets/highlighted_text.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_cover_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 class BookCard extends StatelessWidget {
   final BookModel book;
   final bool isFavorite;
+  final String highlightQuery;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
 
@@ -12,6 +14,7 @@ class BookCard extends StatelessWidget {
     super.key,
     required this.book,
     required this.isFavorite,
+    this.highlightQuery = '',
     required this.onTap,
     required this.onFavoriteTap,
   });
@@ -65,15 +68,17 @@ class BookCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              book.title,
+            HighlightedText(
+              text: book.title,
+              query: highlightQuery,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 2),
-            Text(
-              book.author,
+            HighlightedText(
+              text: book.author,
+              query: highlightQuery,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),

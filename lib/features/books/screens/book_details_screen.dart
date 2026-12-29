@@ -244,7 +244,7 @@ class BookDetailsScreen extends ConsumerWidget {
                           : inStock
                           ? () => _handleAddToBag(context, ref, displayBook)
                           : null,
-                      child: Text(buttonLabel),
+                      child: Text(buttonLabel, textAlign: TextAlign.center),
                     ),
                   ),
                 ],

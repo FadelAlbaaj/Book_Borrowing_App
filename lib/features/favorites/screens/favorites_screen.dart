@@ -4,10 +4,10 @@ import 'package:book_borrowing_app/core/widgets/lumen_widgets.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/screens/book_details_screen.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_card.dart';
-import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
 import 'package:book_borrowing_app/features/books/widgets/categories_chip_bar.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:book_borrowing_app/features/favorites/providers/favorites_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
@@ -21,6 +21,20 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
 
   void _openBookDetails(BookModel book) {
     Navigator.of(context).push(lumenPageRoute(BookDetailsScreen(book: book)));
+  }
+
+  void _removeFavorite(BookModel book, double bottomSpace) {
+    final notifier = ref.read(localFavoritesProvider.notifier);
+
+    notifier.toggle(book);
+
+    showLumenSnackBar(
+      icon: Icons.favorite_border,
+      onAction: () => notifier.toggle(book),
+      context,
+      actionLabel: 'undo',
+      message: 'Removed "${book.title}" from favorites',
+    );
   }
 
   @override
@@ -75,7 +89,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
               onCategorySelected: (cat) =>
                   setState(() => _selectedCategory = cat),
             ),
-
             const SizedBox(height: 12),
             Expanded(
               child: filteredBooks.isEmpty
@@ -96,18 +109,64 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                           ),
                       itemBuilder: (context, index) {
                         final book = filteredBooks[index];
-                        return BookCard(
+                        return _RemovableFavoriteCard(
+                          key: ValueKey(book.id),
                           book: book,
-                          isFavorite: true,
                           onTap: () => _openBookDetails(book),
-                          onFavoriteTap: () => ref
-                              .read(localFavoritesProvider.notifier)
-                              .toggle(book),
+                          onRemove: () => _removeFavorite(book, bottomSpace),
                         );
                       },
                     ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RemovableFavoriteCard extends StatefulWidget {
+  final BookModel book;
+  final VoidCallback onTap;
+  final VoidCallback onRemove;
+
+  const _RemovableFavoriteCard({
+    super.key,
+    required this.book,
+    required this.onTap,
+    required this.onRemove,
+  });
+
+  @override
+  State<_RemovableFavoriteCard> createState() => _RemovableFavoriteCardState();
+}
+
+class _RemovableFavoriteCardState extends State<_RemovableFavoriteCard> {
+  bool _isRemoving = false;
+
+  Future<void> _handleUnfavorite() async {
+    if (_isRemoving) return;
+    setState(() => _isRemoving = true);
+    await Future.delayed(const Duration(milliseconds: 180));
+    if (!mounted) return;
+    widget.onRemove();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: _isRemoving ? 0.0 : 1.0,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      child: AnimatedScale(
+        scale: _isRemoving ? 0.92 : 1.0,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        child: BookCard(
+          book: widget.book,
+          isFavorite: !_isRemoving,
+          onTap: _isRemoving ? () {} : widget.onTap,
+          onFavoriteTap: _handleUnfavorite,
         ),
       ),
     );
