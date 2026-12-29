@@ -89,7 +89,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             backgroundColor: cs.surface,
                             side: BorderSide(color: cs.outlineVariant),
                           ),
-                          icon: const Icon(Icons.close_rounded, size: 20),
+                          icon: const Icon(Icons.arrow_forward, size: 20),
                         ),
                       ],
                     ),
