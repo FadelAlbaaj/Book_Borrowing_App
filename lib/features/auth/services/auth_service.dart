@@ -2,6 +2,7 @@ import 'package:book_borrowing_app/core/network/api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../models/user_model.dart';
+import 'auth_endpoints.dart';
 
 class AuthResult {
   const AuthResult({required this.token, required this.user});
@@ -34,14 +35,23 @@ abstract class AuthService {
   Future<AuthResult> login({required String phone, required String password});
   Future<AuthResult> register({
     required String name,
+    required String email,
     required String phone,
     required String password,
   });
   Future<UserModel> me();
   Future<void> logout();
+  Future<void> sendResetCode(String email);
+  Future<void> verifyResetCode(String email, String code);
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  });
 }
 
-/// Works without a backend. Password "000000" fails, to test the error path.
+/// Works without a backend.
+/// Password "000000" fails login. The reset code is always 123456.
 class MockAuthService implements AuthService {
   @override
   Future<AuthResult> login({
@@ -61,6 +71,7 @@ class MockAuthService implements AuthService {
   @override
   Future<AuthResult> register({
     required String name,
+    required String email,
     required String phone,
     required String password,
   }) async {
@@ -77,11 +88,27 @@ class MockAuthService implements AuthService {
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<void> sendResetCode(String email) async =>
+      Future<void>.delayed(const Duration(milliseconds: 600));
+
+  @override
+  Future<void> verifyResetCode(String email, String code) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (code != '123456') throw const AuthException('Invalid or expired code');
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async =>
+      Future<void>.delayed(const Duration(milliseconds: 600));
 }
 
-/// Real Laravel API.
-/// POST /auth/register/user, /auth/login/user, /auth/logout/user
-/// GET  /user
+/// Real Laravel API. Paths live in auth_endpoints.dart.
 /// Response: { status, message, data: { user, token } }
 class ApiAuthService implements AuthService {
   ApiAuthService(this._api);
@@ -94,7 +121,7 @@ class ApiAuthService implements AuthService {
   }) async {
     try {
       final res = await _api.post<Map<String, dynamic>>(
-        '/auth/login/user',
+        AuthEndpoints.login,
         data: {'phone': normalizePhone(phone), 'password': password},
       );
       return _parse(res);
@@ -106,6 +133,7 @@ class ApiAuthService implements AuthService {
   @override
   Future<AuthResult> register({
     required String name,
+    required String email,
     required String phone,
     required String password,
   }) async {
@@ -117,10 +145,11 @@ class ApiAuthService implements AuthService {
 
     try {
       final res = await _api.post<Map<String, dynamic>>(
-        '/auth/register/user',
+        AuthEndpoints.register,
         data: {
           'firstname': firstname,
           'lastname': lastname,
+          'email': email.trim(),
           'phone': normalizePhone(phone),
           'password': password,
           'password_confirmation': password,
@@ -137,7 +166,7 @@ class ApiAuthService implements AuthService {
   @override
   Future<UserModel> me() async {
     try {
-      final res = await _api.get<Map<String, dynamic>>('/user');
+      final res = await _api.get<Map<String, dynamic>>(AuthEndpoints.me);
       final body = res.data ?? {};
       final raw = body['data'] is Map ? body['data'] as Map : body;
       final map = Map<String, dynamic>.from(raw);
@@ -157,9 +186,54 @@ class ApiAuthService implements AuthService {
   @override
   Future<void> logout() async {
     try {
-      await _api.post<dynamic>('/auth/logout/user');
+      await _api.post<dynamic>(AuthEndpoints.logout);
     } on DioException catch (_) {
       // Even if the server call fails we still log out locally.
+    }
+  }
+
+  @override
+  Future<void> sendResetCode(String email) async {
+    try {
+      await _api.post<dynamic>(
+        AuthEndpoints.forgotPassword,
+        data: {'email': email.trim()},
+      );
+    } on DioException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  @override
+  Future<void> verifyResetCode(String email, String code) async {
+    try {
+      await _api.post<dynamic>(
+        AuthEndpoints.verifyOtp,
+        data: {'email': email.trim(), 'code': code.trim()},
+      );
+    } on DioException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    try {
+      await _api.post<dynamic>(
+        AuthEndpoints.resetPassword,
+        data: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'password': password,
+          'password_confirmation': password,
+        },
+      );
+    } on DioException catch (e) {
+      throw _mapError(e);
     }
   }
 

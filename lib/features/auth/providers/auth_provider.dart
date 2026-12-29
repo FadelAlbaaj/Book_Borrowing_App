@@ -52,11 +52,12 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> register({
     required String name,
     required String phone,
+    required String email,
     required String password,
   }) async {
     final result = await ref
         .read(authServiceProvider)
-        .register(name: name, phone: phone, password: password);
+        .register(name: name, phone: phone, email: email, password: password);
     await _save(result);
   }
 
