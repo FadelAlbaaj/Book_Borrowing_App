@@ -30,6 +30,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
   final _phoneCtrl = TextEditingController();
   final _pass1Ctrl = TextEditingController();
   final _pass2Ctrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   bool _hidePass1 = true;
   bool _hidePass2 = true;
   bool _loading = false;
@@ -40,6 +41,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
     _phoneCtrl.dispose();
     _pass1Ctrl.dispose();
     _pass2Ctrl.dispose();
+    _emailCtrl.dispose();
     super.dispose();
   }
 
@@ -51,9 +53,12 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
 
     setState(() => _loading = true);
     try {
-      await ref.read(authProvider.notifier).register(
+      await ref
+          .read(authProvider.notifier)
+          .register(
             name: _nameCtrl.text.trim(),
             phone: _phoneCtrl.text.replaceAll(RegExp(r'\s'), ''),
+            email: _emailCtrl.text.trim(),
             password: _pass1Ctrl.text,
           );
       if (!mounted) return;
@@ -127,8 +132,11 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 hintText: 'First and last name',
-                prefixIcon:
-                    Icon(Icons.person_rounded, size: 20, color: t.textMuted),
+                prefixIcon: Icon(
+                  Icons.person_rounded,
+                  size: 20,
+                  color: t.textMuted,
+                ),
               ),
               validator: (v) {
                 final parts = (v ?? '').trim().split(RegExp(r'\s+'));
@@ -155,8 +163,11 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
               ],
               decoration: InputDecoration(
                 hintText: 'Mobile Phone (09XXXXXXXX)',
-                prefixIcon:
-                    Icon(Icons.phone_rounded, size: 20, color: t.textMuted),
+                prefixIcon: Icon(
+                  Icons.phone_rounded,
+                  size: 20,
+                  color: t.textMuted,
+                ),
                 suffixIcon: PhoneCheck(controller: _phoneCtrl),
               ),
               validator: (v) => _digits(v ?? '').length < 9
@@ -168,13 +179,38 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           _reveal(
             4,
             TextFormField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                hintText: 'Email',
+                prefixIcon: Icon(
+                  Icons.email_rounded,
+                  size: 20,
+                  color: t.textMuted,
+                ),
+              ),
+              validator: (v) =>
+                  RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                      .hasMatch((v ?? '').trim())
+                  ? null
+                  : 'Enter a valid email',
+            ),
+          ),
+          const SizedBox(height: 10),
+          _reveal(
+            5,
+            TextFormField(
               controller: _pass1Ctrl,
               obscureText: _hidePass1,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 hintText: 'Password (min. 8 chars)',
-                prefixIcon:
-                    Icon(Icons.lock_rounded, size: 20, color: t.textMuted),
+                prefixIcon: Icon(
+                  Icons.lock_rounded,
+                  size: 20,
+                  color: t.textMuted,
+                ),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _hidePass1
@@ -193,7 +229,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           ),
           const SizedBox(height: 10),
           _reveal(
-            5,
+            6,
             TextFormField(
               controller: _pass2Ctrl,
               obscureText: _hidePass2,
@@ -201,8 +237,11 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
               onFieldSubmitted: (_) => _submit(),
               decoration: InputDecoration(
                 hintText: 'Confirm Password',
-                prefixIcon: Icon(Icons.lock_outline_rounded,
-                    size: 20, color: t.textMuted),
+                prefixIcon: Icon(
+                  Icons.lock_outline_rounded,
+                  size: 20,
+                  color: t.textMuted,
+                ),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _hidePass2
@@ -220,7 +259,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           ),
           const SizedBox(height: 18),
           _reveal(
-            6,
+            7,
             DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(999),
@@ -253,7 +292,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           ),
           const SizedBox(height: 12),
           _reveal(
-            7,
+            8,
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -264,7 +303,10 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
                 ),
                 TextButton(
                   onPressed: _loading ? null : widget.onBackToLogin,
-                  child: const Text('Sign In', style: TextStyle(fontSize: 12.5)),
+                  child: const Text(
+                    'Sign In',
+                    style: TextStyle(fontSize: 12.5),
+                  ),
                 ),
               ],
             ),

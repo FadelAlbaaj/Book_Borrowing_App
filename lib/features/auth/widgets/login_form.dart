@@ -6,7 +6,7 @@ import '../providers/auth_provider.dart';
 import '../services/auth_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/lumen_tokens.dart';
-
+import '../screens/forgot_password_screen.dart';
 /// The login form (title, phone, password, button, link to register).
 /// Lives under the gradient header of AuthScreen and fades in while the
 /// header shrinks ([reveal] is the 0 -> 1 animation of that morph).
@@ -138,6 +138,15 @@ class _LoginFormState extends ConsumerState<LoginForm> {
             ),
           ),
           const SizedBox(height: 10),
+          Align(
+  alignment: AlignmentDirectional.centerEnd,
+  child: TextButton(
+    onPressed: _loading
+        ? null
+        : () => Navigator.of(context).pushNamed(ForgotPasswordScreen.route),
+    child: const Text('Forgot password?', style: TextStyle(fontSize: 12.5)),
+  ),
+),
           _reveal(
             3,
             TextFormField(
@@ -166,7 +175,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           ),
           const SizedBox(height: 18),
           _reveal(
-            4,
+            5,
             DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(999),
@@ -199,7 +208,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           ),
           const SizedBox(height: 12),
           _reveal(
-            5,
+            6,
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
