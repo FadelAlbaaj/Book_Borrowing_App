@@ -113,13 +113,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     final gifLength = computed > _minGifLength ? computed : _minGifLength;
 
     final minDelay = Future<void>.delayed(gifLength + _endPause);
-   var loggedIn = ref.read(authProvider).isLoggedIn;
-if (loggedIn) {
-  loggedIn = await ref.read(authProvider.notifier).verifySession();
-//بقية الدالة (if (loggedIn) ... pushReplacementNamed(home) ثم setState للـ Login) تبقى كما هي.
-}
-await minDelay;
-if (!mounted) return;
+    var loggedIn = ref.read(authProvider).isLoggedIn;
+    if (loggedIn) {
+      loggedIn = await ref.read(authProvider.notifier).verifySession();
+      //بقية الدالة (if (loggedIn) ... pushReplacementNamed(home) ثم setState للـ Login) تبقى كما هي.
+    }
+    await minDelay;
+    if (!mounted) return;
 
     if (loggedIn) {
       Navigator.of(context).pushReplacementNamed(AuthScreen.homeRoute);
@@ -239,25 +239,32 @@ if (!mounted) return;
                                         reveal: _modeTransition,
                                         onBackToLogin: _goToLogin,
                                         onRegistered: () {
-                                          ref.read(bottomNavIndexProvider.notifier).setIndex(2);
+                                          ref
+                                              .read(
+                                                bottomNavIndexProvider.notifier,
+                                              )
+                                              .setIndex(2);
                                           Navigator.of(context)
-                                                .pushReplacementNamed(
-                                                  AuthScreen.homeRoute,
-                                                );
-                                        }
-                                           
+                                              .pushReplacementNamed(
+                                                AuthScreen.homeRoute,
+                                              );
+                                        },
                                       )
                                     : LoginForm(
                                         key: const ValueKey(AuthMode.login),
                                         reveal: _morph,
                                         onCreateAccount: _goToRegister,
                                         onSignedIn: () {
-                                            ref.read(bottomNavIndexProvider.notifier).setIndex(2);
+                                          ref
+                                              .read(
+                                                bottomNavIndexProvider.notifier,
+                                              )
+                                              .setIndex(2);
                                           Navigator.of(context)
-                                            .pushReplacementNamed(
-                                              AuthScreen.homeRoute,
-                                            );
-                                        } 
+                                              .pushReplacementNamed(
+                                                AuthScreen.homeRoute,
+                                              );
+                                        },
                                       ),
                               ),
                             ),
@@ -265,163 +272,214 @@ if (!mounted) return;
                         ),
 
                         // ===== Gradient Header =====
-                       // ===== Combined Header + Pointed Arch =====
-Positioned(
-  top: 0,
-  left: 0,
-  right: 0,
-  height: heroHeight + (_archHeight * m),
-  child: CustomPaint(
-    painter: _HeaderPainter(
-      heroStart: t.heroStart,
-      heroEnd: t.heroEnd,
-      line: AppColors.secondary,
-      archHeight: _archHeight * m,
-      archProgress: m,
-    ),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            height: heroHeight,
-            width: double.infinity,
-            child: Container(
-              padding: EdgeInsets.only(top: topPad * m),
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: FadeTransition(
-                    opacity: _introFade,
-                    child: ScaleTransition(
-                      scale: _introScale,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // ===== Logo =====
-                          Container(
-                            width: ringSize,
-                            height: ringSize,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.background,
-                              border: Border.all(
-                                color: AppColors.secondary,
-                                width: ui.lerpDouble(3, 2.5, m)!,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF282322)
-                                      .withValues(alpha: 0.28),
-                                  blurRadius: ui.lerpDouble(32, 24, m)!,
-                                  offset: Offset(
-                                    0,
-                                    ui.lerpDouble(14, 10, m)!,
-                                  ),
-                                ),
-                                BoxShadow(
-                                  color: AppColors.secondary
-                                      .withValues(alpha: 0.16),
-                                  spreadRadius: ui.lerpDouble(8, 5, m)!,
-                                ),
-                              ],
+                        // ===== Combined Header + Pointed Arch =====
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: heroHeight + (_archHeight * m),
+                          child: CustomPaint(
+                            painter: _HeaderPainter(
+                              heroStart: t.heroStart,
+                              heroEnd: t.heroEnd,
+                              line: AppColors.secondary,
+                              archHeight: _archHeight * m,
+                              archProgress: m,
                             ),
-                            child: ClipOval(
-                              child: Image.asset(
-                                _gifAsset,
-                                fit: BoxFit.cover,
-                                gaplessPlayback: true,
-                                errorBuilder: (_, _, _) => const Icon(
-                                  Icons.menu_book_rounded,
-                                  size: 48,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Align(
+                                  alignment: Alignment.topCenter,
+                                  child: SizedBox(
+                                    height: heroHeight,
+                                    width: double.infinity,
+                                    child: Container(
+                                      padding: EdgeInsets.only(top: topPad * m),
+                                      child: Center(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: FadeTransition(
+                                            opacity: _introFade,
+                                            child: ScaleTransition(
+                                              scale: _introScale,
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  // ===== Logo =====
+                                                  Container(
+                                                    width: ringSize,
+                                                    height: ringSize,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color:
+                                                          AppColors.background,
+                                                      border: Border.all(
+                                                        color:
+                                                            AppColors.secondary,
+                                                        width: ui.lerpDouble(
+                                                          3,
+                                                          2.5,
+                                                          m,
+                                                        )!,
+                                                      ),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color:
+                                                              const Color(
+                                                                0xFF282322,
+                                                              ).withValues(
+                                                                alpha: 0.28,
+                                                              ),
+                                                          blurRadius: ui
+                                                              .lerpDouble(
+                                                                32,
+                                                                24,
+                                                                m,
+                                                              )!,
+                                                          offset: Offset(
+                                                            0,
+                                                            ui.lerpDouble(
+                                                              14,
+                                                              10,
+                                                              m,
+                                                            )!,
+                                                          ),
+                                                        ),
+                                                        BoxShadow(
+                                                          color: AppColors
+                                                              .secondary
+                                                              .withValues(
+                                                                alpha: 0.16,
+                                                              ),
+                                                          spreadRadius: ui
+                                                              .lerpDouble(
+                                                                8,
+                                                                5,
+                                                                m,
+                                                              )!,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: ClipOval(
+                                                      child: Image.asset(
+                                                        _gifAsset,
+                                                        fit: BoxFit.cover,
+                                                        gaplessPlayback: true,
+                                                        errorBuilder:
+                                                            (
+                                                              _,
+                                                              _,
+                                                              _,
+                                                            ) => const Icon(
+                                                              Icons
+                                                                  .menu_book_rounded,
+                                                              size: 48,
+                                                              color: AppColors
+                                                                  .primary,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
 
-                          SizedBox(
-                            height: ui.lerpDouble(24, 8, m)!,
-                          ),
+                                                  SizedBox(
+                                                    height: ui.lerpDouble(
+                                                      24,
+                                                      8,
+                                                      m,
+                                                    )!,
+                                                  ),
 
-                          // ===== Lumen Title =====
-                          Text(
-                            'Lumen',
-                            style: (text.headlineLarge ??
-                                    const TextStyle())
-                                .copyWith(
-                              fontSize: titleSize,
-                              height: 1,
-                              letterSpacing: 0.6,
-                              color: AppColors.secondary,
-                            ),
-                          ),
+                                                  // ===== Lumen Title =====
+                                                  Text(
+                                                    'Lumen',
+                                                    style:
+                                                        (text.headlineLarge ??
+                                                                const TextStyle())
+                                                            .copyWith(
+                                                              fontSize:
+                                                                  titleSize,
+                                                              height: 1,
+                                                              letterSpacing:
+                                                                  0.6,
+                                                              color: AppColors
+                                                                  .secondary,
+                                                            ),
+                                                  ),
 
-                          // ===== Subtitle =====
-                          ClipRect(
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              heightFactor: 1 - m,
-                              child: Opacity(
-                                opacity: 1 - m,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    'YOUR WARM LIBRARY',
-                                    textAlign: TextAlign.center,
-                                    style: (text.bodySmall ??
-                                            const TextStyle())
-                                        .copyWith(
-                                      fontSize: 11,
-                                      letterSpacing: 1.8,
-                                      color: AppColors.background
-                                          .withValues(alpha: 0.85),
+                                                  // ===== Subtitle =====
+                                                  ClipRect(
+                                                    child: Align(
+                                                      alignment:
+                                                          Alignment.topCenter,
+                                                      heightFactor: 1 - m,
+                                                      child: Opacity(
+                                                        opacity: 1 - m,
+                                                        child: Padding(
+                                                          padding:
+                                                              const EdgeInsets.only(
+                                                                top: 8,
+                                                              ),
+                                                          child: Text(
+                                                            'YOUR WARM LIBRARY',
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                            style: (text.bodySmall ?? const TextStyle())
+                                                                .copyWith(
+                                                                  fontSize: 11,
+                                                                  letterSpacing:
+                                                                      1.8,
+                                                                  color: AppColors
+                                                                      .background
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.85,
+                                                                      ),
+                                                                ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  ),
-),
-                        // ===== Pointed Arch =====
-                       
-// // ===== Pointed Arch =====
-// if (m > 0.001)
-//   Positioned(
-//     left: 0,
-//     right: 0,
-//     top: heroHeight - 1,
-//     height: _archHeight,
-//     child: Opacity(
-//       opacity: Curves.easeInOut.transform(m),
-//       child: Transform(
-//         alignment: Alignment.topCenter,
-//         transform: Matrix4.diagonal3Values(1, m, 1),
-//         child: CustomPaint(
-//           painter: _ArchPainter(
-//             fill: t.heroEnd,
-//             line: AppColors.secondary.withValues(
-//               alpha: 0.75,
-//             ),
-//           ),
-//         ),
-//       ),
-//     ),
-//   ),
+                        ),
 
+                        // ===== Pointed Arch =====
+
+                        // // ===== Pointed Arch =====
+                        // if (m > 0.001)
+                        //   Positioned(
+                        //     left: 0,
+                        //     right: 0,
+                        //     top: heroHeight - 1,
+                        //     height: _archHeight,
+                        //     child: Opacity(
+                        //       opacity: Curves.easeInOut.transform(m),
+                        //       child: Transform(
+                        //         alignment: Alignment.topCenter,
+                        //         transform: Matrix4.diagonal3Values(1, m, 1),
+                        //         child: CustomPaint(
+                        //           painter: _ArchPainter(
+                        //             fill: t.heroEnd,
+                        //             line: AppColors.secondary.withValues(
+                        //               alpha: 0.75,
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ),
                       ],
                     );
                   },
@@ -434,7 +492,6 @@ Positioned(
     );
   }
 }
-
 
 class _HeaderPainter extends CustomPainter {
   _HeaderPainter({
@@ -463,14 +520,20 @@ class _HeaderPainter extends CustomPainter {
       ..lineTo(w, 0)
       ..lineTo(w, rectHeight)
       ..cubicTo(
-        w * 0.90, rectHeight + h * 0.55,
-        w * 0.62, rectHeight + h * 0.72,
-        w * 0.50, size.height,
+        w * 0.90,
+        rectHeight + h * 0.55,
+        w * 0.62,
+        rectHeight + h * 0.72,
+        w * 0.50,
+        size.height,
       )
       ..cubicTo(
-        w * 0.38, rectHeight + h * 0.72,
-        w * 0.10, rectHeight + h * 0.55,
-        0, rectHeight,
+        w * 0.38,
+        rectHeight + h * 0.72,
+        w * 0.10,
+        rectHeight + h * 0.55,
+        0,
+        rectHeight,
       )
       ..close();
 
@@ -483,12 +546,7 @@ class _HeaderPainter extends CustomPainter {
       ).createShader(Offset.zero & size);
 
     // Shadow
-    canvas.drawShadow(
-      path,
-      Colors.black.withValues(alpha: 0.4),
-      8,
-      false,
-    );
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.4), 8, false);
 
     canvas.drawPath(path, gradientPaint);
 
@@ -497,14 +555,20 @@ class _HeaderPainter extends CustomPainter {
       final edge = Path()
         ..moveTo(0, rectHeight)
         ..cubicTo(
-          w * 0.10, rectHeight + h * 0.55,
-          w * 0.38, rectHeight + h * 0.72,
-          w * 0.50, size.height,
+          w * 0.10,
+          rectHeight + h * 0.55,
+          w * 0.38,
+          rectHeight + h * 0.72,
+          w * 0.50,
+          size.height,
         )
         ..cubicTo(
-          w * 0.62, rectHeight + h * 0.72,
-          w * 0.90, rectHeight + h * 0.55,
-          w, rectHeight,
+          w * 0.62,
+          rectHeight + h * 0.72,
+          w * 0.90,
+          rectHeight + h * 0.55,
+          w,
+          rectHeight,
         );
 
       canvas.drawPath(
