@@ -27,14 +27,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     final notifier = ref.read(localFavoritesProvider.notifier);
 
     notifier.toggle(book);
-
-    showLumenSnackBar(
-      icon: Icons.favorite_border,
-      onAction: () => notifier.toggle(book),
-      context,
-      actionLabel: 'undo',
-      message: 'Removed "${book.title}" from favorites',
-    );
   }
 
   @override

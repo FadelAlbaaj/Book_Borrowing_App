@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HighlightedText extends StatelessWidget {
   final String text;
@@ -6,7 +6,6 @@ class HighlightedText extends StatelessWidget {
   final TextStyle? style;
   final int? maxLines;
   final TextOverflow? overflow;
-  final TextDirection? textDirection;
 
   const HighlightedText({
     super.key,
@@ -15,20 +14,13 @@ class HighlightedText extends StatelessWidget {
     this.style,
     this.maxLines,
     this.overflow,
-    this.textDirection,
   });
 
   @override
   Widget build(BuildContext context) {
     final trimmed = query.trim();
     if (trimmed.isEmpty || text.isEmpty) {
-      return Text(
-        text,
-        style: style,
-        maxLines: maxLines,
-        overflow: overflow,
-        textDirection: textDirection,
-      );
+      return Text(text, style: style, maxLines: maxLines, overflow: overflow);
     }
 
     final tokens =
@@ -39,16 +31,6 @@ class HighlightedText extends StatelessWidget {
             .toList()
           ..sort((a, b) => b.length.compareTo(a.length));
 
-    if (tokens.isEmpty) {
-      return Text(
-        text,
-        style: style,
-        maxLines: maxLines,
-        overflow: overflow,
-        textDirection: textDirection,
-      );
-    }
-
     final pattern = RegExp(
       tokens.map(RegExp.escape).join('|'),
       caseSensitive: false,
@@ -56,29 +38,18 @@ class HighlightedText extends StatelessWidget {
     final matches = pattern.allMatches(text).toList();
 
     if (matches.isEmpty) {
-      return Text(
-        text,
-        style: style,
-        maxLines: maxLines,
-        overflow: overflow,
-        textDirection: textDirection,
-      );
+      return Text(text, style: style, maxLines: maxLines, overflow: overflow);
     }
 
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
-    final accentColor = isDark ? colorScheme.secondary : colorScheme.primary;
-    final highlightBg = accentColor.withValues(alpha: isDark ? 0.22 : 0.14);
+    final accentColor = theme.colorScheme.primary;
 
     final baseStyle = style ?? DefaultTextStyle.of(context).style;
     final highlightStyle = baseStyle.copyWith(
       color: accentColor,
-      backgroundColor: highlightBg,
-      // Keep base weight in RTL so Arabic cursive letters stay connected
-      fontWeight: isRtl ? baseStyle.fontWeight : FontWeight.w700,
+      backgroundColor: accentColor.withValues(alpha: isDark ? 0.20 : 0.14),
+      fontWeight: FontWeight.w700,
       decoration: TextDecoration.underline,
       decorationColor: accentColor,
       decorationThickness: 2,
@@ -108,7 +79,6 @@ class HighlightedText extends StatelessWidget {
       TextSpan(style: baseStyle, children: spans),
       maxLines: maxLines,
       overflow: overflow ?? TextOverflow.clip,
-      textDirection: textDirection,
     );
   }
 }
