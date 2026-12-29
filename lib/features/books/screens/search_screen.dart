@@ -262,7 +262,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
                     return Consumer(
                       builder: (context, ref, _) {
-
                         final isFav = ref.watch(
                           localFavoritesProvider.select(
                             (favs) => favs.containsKey(book.id),
@@ -272,6 +271,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         return BookCard(
                           book: book,
                           isFavorite: isFav,
+                          highlightQuery: searchState.query,
                           onTap: () {
                             Navigator.of(context).push(
                               lumenPageRoute(BookDetailsScreen(book: book)),
