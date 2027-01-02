@@ -196,7 +196,7 @@ class ApiAuthService implements AuthService {
   Future<void> sendResetCode(String email) async {
     try {
       await _api.post<dynamic>(
-        '/auth/forgot-password',
+        AuthEndpoints.forgotPassword,
         data: {'email': email.trim()},
       );
     } on DioException catch (e) {
@@ -208,7 +208,7 @@ class ApiAuthService implements AuthService {
   Future<void> verifyResetCode(String email, String code) async {
     try {
       await _api.post<dynamic>(
-        '/auth/verify-otp',
+        AuthEndpoints.verifyOtp,
         data: {'email': email.trim(), 'code': code.trim()},
       );
     } on DioException catch (e) {
@@ -224,7 +224,7 @@ class ApiAuthService implements AuthService {
   }) async {
     try {
       await _api.post<dynamic>(
-        '/auth/reset-password',
+        AuthEndpoints.resetPassword,
         data: {
           'email': email.trim(),
           'code': code.trim(),

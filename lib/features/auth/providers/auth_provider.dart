@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:book_borrowing_app/core/constants/api_constants.dart';
 import 'package:book_borrowing_app/core/network/api_client.dart';
 import 'package:book_borrowing_app/core/providers/shared_prefs_provider.dart';
+import 'package:book_borrowing_app/core/services/fcm_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,32 +68,42 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<bool> verifySession() async {
     if (!state.isLoggedIn) return false;
     final service = ref.read(authServiceProvider);
-    if (service is MockAuthService) return true;
+    if (service is MockAuthService) {
+      _registerPush();
+      return true;
+    }
 
     final prefs = ref.read(sharedPrefsProvider);
     try {
       final user = await service.me();
       await prefs.setString(_userKey, jsonEncode(user.toJson()));
       state = AuthState(isLoggedIn: true, user: user);
+      _registerPush();
       return true;
     } on AuthException catch (e) {
       if (e.unauthorized) {
+        await ref.read(fcmServiceProvider).onLogout();
         await prefs.remove(ApiConstants.tokenKey);
         await prefs.remove(_userKey);
         state = const AuthState();
         return false;
       }
+      _registerPush();
       return true; // no connection: keep the session
     } catch (_) {
+      _registerPush();
       return true;
     }
   }
 
   Future<void> logout() async {
-    // Call the server first: it still needs the token.
+    final fcm = ref.read(fcmServiceProvider);
+    // Both server calls still need the auth token.
+    await fcm.removeFromServer();
     try {
       await ref.read(authServiceProvider).logout();
     } catch (_) {}
+    await fcm.onLogout();
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.remove(ApiConstants.tokenKey);
     await prefs.remove(_userKey);
@@ -103,7 +115,11 @@ class AuthNotifier extends Notifier<AuthState> {
     await prefs.setString(ApiConstants.tokenKey, result.token);
     await prefs.setString(_userKey, jsonEncode(result.user.toJson()));
     state = AuthState(isLoggedIn: true, user: result.user);
+    _registerPush();
   }
+
+  // Not awaited: push setup must not delay the UI.
+  void _registerPush() => unawaited(ref.read(fcmServiceProvider).onLogin());
 }
 
 final authProvider = NotifierProvider<AuthNotifier, AuthState>(

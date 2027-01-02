@@ -5,7 +5,7 @@ import 'package:book_borrowing_app/features/auth/providers/auth_provider.dart';
 import 'package:book_borrowing_app/features/auth/screens/auth_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-//إن أضف أقساماً أخرى لشاشة الملف الشخصي (مثل التقارير)، فلا تستبدل الملف. احذف فقط Divider وListTile الخاص باللغة.
+
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -50,9 +50,9 @@ class ProfileScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          // Bottom padding keeps the last item above the floating dock.
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 130),
           children: [
+            // ===== Avatar =====
             Center(
               child: CircleAvatar(
                 radius: 42,
@@ -73,29 +73,64 @@ class ProfileScreen extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: text.bodySmall?.copyWith(fontSize: 13),
             ),
-            const SizedBox(height: 28),
-         Card(
-  child: Column(
-    children: [
-      SwitchListTile(
-        secondary: Icon(Icons.dark_mode_rounded, color: t.textMuted),
-        title: const Text('Dark mode'),
-        value: isDark,
-        onChanged: (v) =>
-            ref.read(themeModeProvider.notifier).toggleTheme(v),
-      ),
-      Divider(height: 1, color: t.border),           // ← جديد
-      ListTile(
-        leading: Icon(Icons.language_rounded, color: t.textMuted),
-        title: const Text('Language'),
-        subtitle: const Text('English'),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () {},  //will do nothing...                              // ← TODO: التبديل لاحقاً
-      ),
-    ],
-  ),
-),
             const SizedBox(height: 20),
+
+            // ===== Balance Card (جديد) =====
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.account_balance_wallet_rounded,
+                        size: 32, color: t.textMuted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Balance', style: text.bodySmall),
+                          const SizedBox(height: 4),
+                          Text(
+                            '\$0.00',
+                            style: text.headlineLarge?.copyWith(
+                              color: t.textSharp,
+                              fontSize: 22,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ===== Dark Mode + Language =====
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: Icon(Icons.dark_mode_rounded, color: t.textMuted),
+                    title: const Text('Dark mode'),
+                    value: isDark,
+                    onChanged: (v) =>
+                        ref.read(themeModeProvider.notifier).toggleTheme(v),
+                  ),
+                  Divider(height: 1, color: t.border),
+                  ListTile(
+                    leading: Icon(Icons.language_rounded, color: t.textMuted),
+                    title: const Text('Language'),
+                    subtitle: const Text('English'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ===== Logout =====
             OutlinedButton.icon(
               onPressed: () => _confirmLogout(context, ref),
               icon: Icon(Icons.logout_rounded, color: t.danger),
