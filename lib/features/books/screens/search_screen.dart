@@ -89,7 +89,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             backgroundColor: cs.surface,
                             side: BorderSide(color: cs.outlineVariant),
                           ),
-                          icon: const Icon(Icons.close_rounded, size: 20),
+                          icon: const Icon(Icons.arrow_forward, size: 20),
                         ),
                       ],
                     ),
@@ -262,7 +262,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
                     return Consumer(
                       builder: (context, ref, _) {
-
                         final isFav = ref.watch(
                           localFavoritesProvider.select(
                             (favs) => favs.containsKey(book.id),
@@ -272,6 +271,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         return BookCard(
                           book: book,
                           isFavorite: isFav,
+                          highlightQuery: searchState.query,
                           onTap: () {
                             Navigator.of(context).push(
                               lumenPageRoute(BookDetailsScreen(book: book)),

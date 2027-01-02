@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:book_borrowing_app/core/constants/app_colors.dart';
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
 import 'package:book_borrowing_app/features/books/widgets/book_cover_view.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BookDetailsHeader extends StatelessWidget {
@@ -25,8 +26,8 @@ class BookDetailsHeader extends StatelessWidget {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final scaffoldBg = theme.scaffoldBackgroundColor;
-    final hasCover =
-        coverBook.coverUrl != null && coverBook.coverUrl!.isNotEmpty;
+    final url = coverBook.coverUrl?.trim() ?? '';
+    final hasCover = url.startsWith('http://') || url.startsWith('https://');
 
     final fallbackBackdrop = DecoratedBox(
       decoration: BoxDecoration(
@@ -59,12 +60,13 @@ class BookDetailsHeader extends StatelessWidget {
                   child: hasCover
                       ? Transform.scale(
                           scale: 1.15,
-                          child: Image.network(
-                            coverBook.coverUrl!,
+                          child: CachedNetworkImage(
+                            imageUrl: url,
                             fit: BoxFit.cover,
-                            cacheWidth: 320,
-                            gaplessPlayback: true,
-                            errorBuilder: (_, _, _) => fallbackBackdrop,
+                            memCacheWidth: 320,
+                            fadeInDuration: const Duration(milliseconds: 180),
+                            placeholder: (_, _) => fallbackBackdrop,
+                            errorWidget: (_, _, _) => fallbackBackdrop,
                           ),
                         )
                       : fallbackBackdrop,

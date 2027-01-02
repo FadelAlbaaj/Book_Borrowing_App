@@ -1,4 +1,5 @@
 import 'package:book_borrowing_app/features/books/models/book_model.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BookCoverView extends StatelessWidget {
@@ -27,15 +28,28 @@ class BookCoverView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final hasCover = book.coverUrl != null && book.coverUrl!.isNotEmpty;
+    final url = book.coverUrl?.trim() ?? '';
+    final hasCover = url.startsWith('http://') || url.startsWith('https://');
 
-    final cover = Container(
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final memCacheWidth = (width != null && width!.isFinite)
+        ? (width! * dpr).round().clamp(1, 1024)
+        : (compact ? 160 : 320);
+
+    final fallback = _FallbackCoverContent(
+      book: book,
+      theme: theme,
+      cs: cs,
+      compact: compact,
+      reserveFavSpace: reserveFavSpace,
+    );
+
+    return Container(
       width: width,
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        //border: Border.all(color: cs.secondary.withValues(alpha: 0.30)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -55,30 +69,19 @@ class BookCoverView extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (hasCover)
-            Image.network(
-              book.coverUrl!,
-              gaplessPlayback: true,
+            CachedNetworkImage(
+              imageUrl: url,
               fit: BoxFit.cover,
-              cacheWidth: compact ? 160 : 320,
-              errorBuilder: (context, error, stackTrace) {
+              memCacheWidth: memCacheWidth,
+              fadeInDuration: const Duration(milliseconds: 180),
+              placeholder: (_, _) => fallback,
+              errorWidget: (_, _, error) {
                 debugPrint(error.toString());
-                return _FallbackCoverContent(
-                  book: book,
-                  theme: theme,
-                  cs: cs,
-                  compact: compact,
-                  reserveFavSpace: reserveFavSpace,
-                );
+                return fallback;
               },
             )
           else
-            _FallbackCoverContent(
-              book: book,
-              theme: theme,
-              cs: cs,
-              compact: compact,
-              reserveFavSpace: reserveFavSpace,
-            ),
+            fallback,
           if (showSpine)
             PositionedDirectional(
               start: 0,
@@ -90,8 +93,6 @@ class BookCoverView extends StatelessWidget {
         ],
       ),
     );
-
-    return cover;
   }
 }
 
