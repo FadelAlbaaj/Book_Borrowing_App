@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/lumen_tokens.dart';
 import '../screens/forgot_password_screen.dart';
+
 /// The login form (title, phone, password, button, link to register).
 /// Lives under the gradient header of AuthScreen and fades in while the
 /// header shrinks ([reveal] is the 0 -> 1 animation of that morph).

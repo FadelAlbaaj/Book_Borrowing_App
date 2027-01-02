@@ -1,5 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/lumen_tokens.dart';
@@ -65,10 +65,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           setState(() => _step = _Step.code);
         });
       case _Step.code:
-        _run(
-          () => auth.verifyResetCode(_emailCtrl.text, _codeCtrl.text),
-          () => setState(() => _step = _Step.password),
-        );
+        _run(() => auth.verifyResetCode(_emailCtrl.text, _codeCtrl.text),
+            () => setState(() => _step = _Step.password));
       case _Step.password:
         _run(
           () => auth.resetPassword(
@@ -134,17 +132,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  titles[_step]!,
-                  textAlign: TextAlign.center,
-                  style: text.headlineLarge,
-                ),
+                Text(titles[_step]!,
+                    textAlign: TextAlign.center, style: text.headlineLarge),
                 const SizedBox(height: 4),
-                Text(
-                  subtitles[_step]!,
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall?.copyWith(fontSize: 12.5),
-                ),
+                Text(subtitles[_step]!,
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(fontSize: 12.5)),
                 const SizedBox(height: 20),
                 if (_step == _Step.email)
                   TextFormField(
@@ -152,14 +145,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       hintText: 'Email',
-                      prefixIcon: Icon(
-                        Icons.email_rounded,
-                        size: 20,
-                        color: t.textMuted,
-                      ),
+                      prefixIcon: Icon(Icons.email_rounded,
+                          size: 20, color: t.textMuted),
                     ),
-                    validator: (v) =>
-                        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                    validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                             .hasMatch((v ?? '').trim())
                         ? null
                         : 'Enter a valid email',
@@ -172,15 +161,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     decoration: InputDecoration(
                       hintText: '6-digit code',
                       counterText: '',
-                      prefixIcon: Icon(
-                        Icons.pin_rounded,
-                        size: 20,
-                        color: t.textMuted,
-                      ),
+                      prefixIcon: Icon(Icons.pin_rounded,
+                          size: 20, color: t.textMuted),
                     ),
-                    validator: (v) => (v ?? '').trim().length == 6
-                        ? null
-                        : 'Enter the 6 digits',
+                    validator: (v) =>
+                        (v ?? '').trim().length == 6 ? null : 'Enter the 6 digits',
                   ),
                   TextButton(
                     onPressed: _loading ? null : _resend,
@@ -193,11 +178,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     obscureText: _hide,
                     decoration: InputDecoration(
                       hintText: 'New password',
-                      prefixIcon: Icon(
-                        Icons.lock_rounded,
-                        size: 20,
-                        color: t.textMuted,
-                      ),
+                      prefixIcon: Icon(Icons.lock_rounded,
+                          size: 20, color: t.textMuted),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _hide
@@ -219,11 +201,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     obscureText: _hide,
                     decoration: InputDecoration(
                       hintText: 'Confirm password',
-                      prefixIcon: Icon(
-                        Icons.lock_outline_rounded,
-                        size: 20,
-                        color: t.textMuted,
-                      ),
+                      prefixIcon: Icon(Icons.lock_outline_rounded,
+                          size: 20, color: t.textMuted),
                     ),
                     validator: (v) =>
                         v != _pass1Ctrl.text ? 'Passwords do not match' : null,
@@ -245,13 +224,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             color: AppColors.background,
                           ),
                         )
-                      : Text(
-                          _step == _Step.email
-                              ? 'Send code'
-                              : _step == _Step.code
+                      : Text(_step == _Step.email
+                          ? 'Send code'
+                          : _step == _Step.code
                               ? 'Verify'
-                              : 'Update password',
-                        ),
+                              : 'Update password'),
                 ),
               ],
             ),

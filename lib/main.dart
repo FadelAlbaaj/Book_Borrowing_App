@@ -17,6 +17,8 @@ import 'package:book_borrowing_app/firebase_options.dart';
 //   );
 //   // لا تتنقل هنا — خزّن deep link فقط
 // }
+import 'package:book_borrowing_app/core/services/fcm_service.dart';
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +26,7 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+await FcmService.listenForMessages();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
